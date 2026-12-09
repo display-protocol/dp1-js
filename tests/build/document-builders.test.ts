@@ -117,7 +117,7 @@ test('PlaylistBuilder builds unsigned core playlist', () => {
     .addItem(new PlaylistItemBuilder().source('https://example.com/a.html'));
   const playlist = builder.build();
   assert.equal(playlist.title, 'Show');
-  assert.equal(playlist.dpVersion, '1.1.0');
+  assert.equal(playlist.dpVersion, '1.2.0');
   assert.equal(playlist.items.length, 1);
   assert.equal(playlist.signatures, undefined);
   assert.equal(playlist.signature, undefined);

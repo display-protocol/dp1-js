@@ -135,6 +135,7 @@ export type {
   Contract,
   Dependency,
   Chain,
+  ChainIDString,
   TokenStandard,
   ReproBlock,
   ReproEngineVersion,
@@ -320,6 +321,9 @@ export function ParseAndValidateChannel(data: Buffer | string) {
   assertArray(doc.playlists, 'playlists', 'channel');
   return doc;
 }
+
+export { ParseChainID, ContractNetwork, TokenKey, CheckChainIDs } from './playlist/network.js';
+export type { ChainID, ChainIDFinding, ContractLike } from './playlist/network.js';
 
 export function ParseDPVersion(s: string) {
   if (typeof s !== 'string') throw new Error('dp1: invalid semver');

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dp1.feralfile.com/schemas/v1.1.0/ref-manifest.json",
+  "$id": "https://dp1.feralfile.com/schemas/v1.2.0/ref-manifest.json",
   "title": "DP-1 Ref Manifest",
   "description": "Optional, data-only extension to DP-1 playlist items carrying structured metadata and playback control preferences",
   "type": "object",

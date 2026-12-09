@@ -9,7 +9,18 @@ export type DisplayScaling = 'fit' | 'fill' | 'stretch' | 'auto';
 
 export type Margin = number | `${number}${'px' | '%' | 'vw' | 'vh'}`;
 
+/**
+ * Chain family: how to read a contract's `address` and `standard`. It names no network —
+ * `evm` never means Ethereum mainnet. The network is `chainId`.
+ */
 export type Chain = 'evm' | 'tezos' | 'bitmark' | 'other';
+
+/**
+ * CAIP-2 chain id naming the network a contract is on: `eip155:1` (Ethereum), `eip155:8453`
+ * (Base), `eip155:42161` (Arbitrum One), `tezos:NetXdQprcVkpaWU` (Tezos mainnet). The namespace
+ * must agree with the contract's `chain` — `eip155` with `evm`, `tezos` with `tezos`.
+ */
+export type ChainIDString = `${string}:${string}`;
 
 export type TokenStandard = 'erc721' | 'erc1155' | 'fa2' | 'other';
 
@@ -66,6 +77,13 @@ export interface ReproBlock {
 
 export interface Contract {
   chain?: Chain;
+  /**
+   * The network this contract is on (DP-1 v1.2.0 §6). With `address` and `tokenId` it identifies
+   * a token; `address` and `tokenId` alone do not. When absent the network is unspecified, never
+   * Ethereum mainnet. A playlist declaring `dpVersion` 1.2.0 or later must carry it on every
+   * `evm` contract of an `onChain` or `seriesRegistry` provenance block.
+   */
+  chainId?: ChainIDString;
   standard?: TokenStandard;
   address?: string;
   /**
@@ -82,6 +100,8 @@ export interface Contract {
 
 export interface Dependency {
   chain?: Chain;
+  /** The network this dependency is on; same rules as `Contract.chainId`. */
+  chainId?: ChainIDString;
   standard?: TokenStandard;
   uri?: string;
 }
