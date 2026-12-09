@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 2.9.0 — 2026-12-09
 
 Implements **DP-1 core v1.2.0**: `provenance.contract.chainId`
 ([display-protocol/dp1#69](https://github.com/display-protocol/dp1/issues/69), spec PR
@@ -45,15 +45,16 @@ changes — see `PlaylistBuilder` below.
 
 ### Schemas
 
-- `src/schema/dp1-commit.txt` is pinned to `4a2eb896821a1e1b5e7c584bcef3e23130a09b35`, the head of
-  the still-open dp1#70 branch (not yet a commit on `display-protocol/dp1`'s default branch).
-  **Re-point it to the merge commit when dp1#70 lands**, before this is released.
+- `src/schema/dp1-commit.txt` is pinned to `479e07b0af9f154e602db0dcbf6c8b3be5ce104a`, the merge
+  of dp1#70.
 - The spec now keeps two core versions (`core/v1.1.0/`, frozen, and `core/v1.2.0/`).
   `scripts/check-schema-sync.sh` embeds the version `core/latest` names at `src/schema/core/` as
   before, and each earlier version under `src/schema/core/<version>/`; it used to map every
   version onto `src/schema/core/`, where the two would overwrite each other, and now fails on any
   such collision. The playlists and content-rating composed schemas reference core v1.2.0; the
   channels extension still references the v1.1.0 Ref Manifest, which stays compiled in.
+
+## 2.8.0 — 2026-11-26
 
 - `parsePlaylist`, `parseDP1Playlist` and `ParseAndValidatePlaylist` validate against the schema
   the playlist's fields require (core, playlists extension, content-rating, or both), as
