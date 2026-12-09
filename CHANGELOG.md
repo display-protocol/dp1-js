@@ -45,8 +45,8 @@ changes — see `PlaylistBuilder` below.
 
 ### Schemas
 
-- `src/schema/dp1-commit.txt` is pinned to `479e07b0af9f154e602db0dcbf6c8b3be5ce104a`, the merge
-  of dp1#70.
+- `src/schema/dp1-commit.txt` is pinned to `ed100332a288c066d997a9cfddff641915510595`, the dp1
+  [v1.2.0](https://github.com/display-protocol/dp1/releases/tag/v1.2.0) release.
 - The spec now keeps two core versions (`core/v1.1.0/`, frozen, and `core/v1.2.0/`).
   `scripts/check-schema-sync.sh` embeds the version `core/latest` names at `src/schema/core/` as
   before, and each earlier version under `src/schema/core/<version>/`; it used to map every
