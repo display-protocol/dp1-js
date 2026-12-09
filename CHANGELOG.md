@@ -4,6 +4,57 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+Implements **DP-1 core v1.2.0**: `provenance.contract.chainId`
+([display-protocol/dp1#69](https://github.com/display-protocol/dp1/issues/69), spec PR
+[#70](https://github.com/display-protocol/dp1/pull/70)). `contract.chain` was always a chain
+_family_ (`evm`, `tezos`, …) and never named a network, so a contract on Base or Arbitrum One
+could not be expressed and consumers read `evm` as Ethereum mainnet. Minor rather than patch: new
+optional fields, builder methods and helpers, additive to every existing document. One default
+changes — see `PlaylistBuilder` below.
+
+### Added (core v1.2.0: chainId, dp1#70)
+
+- `Contract.chainId` and `Dependency.chainId`, a CAIP-2 chain id (`eip155:1`, `eip155:42161`,
+  `tezos:NetXdQprcVkpaWU`); new `ChainIDString` type. `ContractBuilder.chainId()` and
+  `DependencyBuilder.chainId()`.
+- Validation checks `chainId` for CAIP-2 shape, requires `chain` beside it, and requires the
+  namespace to agree with the family: `eip155:<decimal>` with `evm`, `tezos:Net…` with `tezos`
+  (so the alias `tezos:mainnet` is rejected), any other namespace with `other`. A legacy `evm`
+  contract with no `chainId` stays valid.
+- `ContractNetwork(contract)`: the declared `chainId`, or `undefined` for an unspecified network.
+  It never answers `eip155:1` for a bare `evm` contract.
+- `TokenKey(contract)`: `<chainId>:<address>:<tokenId>`, the identity the spec requires, or
+  `undefined` when any part is missing.
+- `CheckChainIDs(playlist)`: findings for the v1.2.0 producer rule — a playlist declaring
+  `dpVersion` ≥ 1.2.0 must carry `chainId` on every `evm` contract of `onChain` or `seriesRegistry`
+  provenance. The schema does not enforce this rule, so producers call it.
+- `ParseChainID(s)`: splits a CAIP-2 chain id, throws on anything else.
+- Types `ChainID`, `ChainIDFinding`, `ContractLike`.
+
+### Changed
+
+- `PlaylistBuilder.build()` no longer always defaults `dpVersion` to `1.1.0`. With no
+  `.dpVersion()` call it writes `1.2.0` when the items satisfy the producer rule and `1.1.0` when
+  an `evm` contract has no `chainId`; an explicit `1.2.0` or later that the items do not back
+  throws. Callers that want the old output pass `.dpVersion('1.1.0')`, which always stands.
+  **Do not publish `chainId` to a feed before it runs a dp1-go that declares the field**:
+  dp1-feed-v2 decodes strictly and rejects an unknown `chainId` with a 400.
+- Signing and verification are unchanged, and already covered `chainId`: they work on the
+  caller's bytes, so the field is part of the signed payload. A regression test pins the exact
+  canonical payload and digest.
+
+### Schemas
+
+- `src/schema/dp1-commit.txt` is pinned to `18fd05d2f276e8064058fb112d73a742882ceabf`, the head of
+  the still-open dp1#70 branch (not yet a commit on `display-protocol/dp1`'s default branch).
+  **Re-point it to the merge commit when dp1#70 lands**, before this is released.
+- The spec now keeps two core versions (`core/v1.1.0/`, frozen, and `core/v1.2.0/`).
+  `scripts/check-schema-sync.sh` embeds the version `core/latest` names at `src/schema/core/` as
+  before, and each earlier version under `src/schema/core/<version>/`; it used to map every
+  version onto `src/schema/core/`, where the two would overwrite each other, and now fails on any
+  such collision. The playlists and content-rating composed schemas reference core v1.2.0; the
+  channels extension still references the v1.1.0 Ref Manifest, which stays compiled in.
+
 - `parsePlaylist`, `parseDP1Playlist` and `ParseAndValidatePlaylist` validate against the schema
   the playlist's fields require (core, playlists extension, content-rating, or both), as
   `PlaylistBuilder.build()` does. A playlist with `items: []` and `dynamicQuery` is accepted again;

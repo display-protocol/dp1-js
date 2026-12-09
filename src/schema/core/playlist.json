@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dp1.feralfile.com/schemas/v1.1.0/playlist.json",
+  "$id": "https://dp1.feralfile.com/schemas/v1.2.0/playlist.json",
   "title": "DP-1 Playlist",
   "description": "A platform-neutral playlist format for distributing, verifying, and preserving blockchain-native digital art (BNDA)",
   "type": "object",
@@ -18,7 +18,7 @@
       "type": "string",
       "description": "Semantic version of the DP-1 specification",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "examples": ["1.1.0", "1.0.0"]
+      "examples": ["1.2.0", "1.1.0", "1.0.0"]
     },
     "id": {
       "type": "string",
@@ -298,8 +298,11 @@
           "properties": {
             "chain": {
               "type": "string",
-              "description": "Blockchain network",
+              "description": "Chain family: how to read address and standard. It names no network; chainId does. evm never means Ethereum mainnet",
               "enum": ["evm", "tezos", "bitmark", "other"]
+            },
+            "chainId": {
+              "$ref": "#/$defs/ChainId"
             },
             "standard": {
               "type": "string",
@@ -338,7 +341,12 @@
               "description": "SHA-256 hash of metadata (required if uri is mutable)",
               "pattern": "^[a-f0-9]{64}$"
             }
-          }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/ChainAgreement"
+            }
+          ]
         },
         "dependencies": {
           "type": "array",
@@ -348,7 +356,11 @@
             "properties": {
               "chain": {
                 "type": "string",
+                "description": "Chain family, as contract.chain",
                 "enum": ["evm", "tezos", "bitmark", "other"]
+              },
+              "chainId": {
+                "$ref": "#/$defs/ChainId"
               },
               "standard": {
                 "type": "string",
@@ -358,7 +370,12 @@
                 "type": "string",
                 "format": "uri"
               }
-            }
+            },
+            "allOf": [
+              {
+                "$ref": "#/$defs/ChainAgreement"
+              }
+            ]
           }
         }
       },
@@ -373,6 +390,93 @@
           },
           "then": {
             "required": ["contract"]
+          }
+        }
+      ]
+    },
+    "ChainId": {
+      "type": "string",
+      "description": "CAIP-2 chain id of the network a contract is on: eip155:1 (Ethereum), eip155:8453 (Base), eip155:42161 (Arbitrum One), tezos:NetXdQprcVkpaWU (Tezos mainnet). With address and tokenId it identifies a token; address and tokenId alone do not. When absent the network is unspecified, never Ethereum mainnet",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$",
+      "examples": ["eip155:1", "eip155:42161", "tezos:NetXdQprcVkpaWU"]
+    },
+    "ChainAgreement": {
+      "type": "object",
+      "description": "chainId needs chain beside it, and its CAIP-2 namespace must agree with that family: eip155 with evm, tezos with tezos. An eip155 reference is the decimal chain id; a tezos reference is the network's own chain id (Net and twelve Base58 characters), so the alias tezos:mainnet is refused. Applied to contract and to each dependencies entry",
+      "dependentRequired": {
+        "chainId": ["chain"]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["chainId"],
+            "properties": {
+              "chainId": {
+                "type": "string",
+                "pattern": "^eip155:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "chain": {
+                "const": "evm"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["chainId"],
+            "properties": {
+              "chainId": {
+                "type": "string",
+                "pattern": "^tezos:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "chain": {
+                "const": "tezos"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["chain", "chainId"],
+            "properties": {
+              "chain": {
+                "const": "evm"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "chainId": {
+                "type": "string",
+                "pattern": "^eip155:[1-9][0-9]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["chain", "chainId"],
+            "properties": {
+              "chain": {
+                "const": "tezos"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "chainId": {
+                "type": "string",
+                "pattern": "^tezos:Net[1-9A-HJ-NP-Za-km-z]{12}$"
+              }
+            }
           }
         }
       ]

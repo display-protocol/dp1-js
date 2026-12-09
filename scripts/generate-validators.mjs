@@ -28,9 +28,14 @@ function readSchema(relativePath) {
 const playlist = readSchema('core/playlist.json');
 const playlistGroup = readSchema('core/playlist-group.json');
 const refManifest = readSchema('core/ref-manifest.json');
+// Core v1.1.0 is frozen upstream and embedded under its own segment. Only its Ref Manifest is
+// registered: the channels extension (released, v1.1.0) still takes `$defs/Entity` from the
+// v1.1.0 `$id`, and Ajv has to resolve that reference. The v1.1.0 playlist schema and its bundle
+// are byte copies kept for the sync check; nothing references them, so nothing compiles them.
+const refManifestV110 = readSchema('core/v1.1.0/ref-manifest.json');
 const channel = readSchema('extensions/channels/schema.json');
 const playlistsExt = readSchema('extensions/playlists/schema.json');
-const playlistBundle = readSchema('extensions/playlists/bundles/playlist-core-v1.1.0.json');
+const playlistBundle = readSchema('extensions/playlists/bundles/playlist-core-v1.2.0.json');
 const playlistWithExt = readSchema('extensions/playlists/playlist_with_extension.json');
 const playlistItemWithExt = readSchema('extensions/playlists/playlist_item_with_extension.json');
 const contentRatingExt = readSchema('extensions/content-rating/schema.json');
@@ -60,6 +65,7 @@ const schemas = [
   playlist,
   playlistGroup,
   refManifest,
+  refManifestV110,
   channel,
   playlistsExt,
   playlistBundle,

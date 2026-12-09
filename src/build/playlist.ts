@@ -17,6 +17,7 @@ import type { EntityBuilder } from './entity.js';
 import type { NoteBuilder } from './note.js';
 import type { PlaylistItemBuilder } from './playlist-item.js';
 import { PlaylistByFields } from '../validate/playlist-by-fields.js';
+import { missingChainIDs, requiresChainID } from '../playlist/network.js';
 
 export class PlaylistBuilder {
   private doc: {
@@ -182,8 +183,25 @@ export class PlaylistBuilder {
     if (this.doc.id === undefined) this.doc.id = generateId();
     if (this.doc.created === undefined) this.doc.created = nowIso();
 
+    // dpVersion states whose producer rules the document follows, and from 1.2.0 one of them is
+    // that every evm contract on onChain / seriesRegistry provenance names its network with
+    // chainId (spec §6). An unset version therefore follows the items, as RefManifestBuilder's
+    // does: 1.2.0 when they satisfy the rule, 1.1.0 when one cannot — a legacy item whose network
+    // nobody recorded is still a valid 1.1.0 item, and the spec forbids raising the version over
+    // it. An explicit 1.2.0 or later is a claim the items must back, so it throws rather than
+    // emit a document that declares a rule it breaks. An explicit earlier version always stands.
+    const missing = missingChainIDs(this.doc.items);
+    if (this.doc.dpVersion !== undefined && requiresChainID(this.doc.dpVersion) && missing.length) {
+      throw new Error(
+        `dp1: dpVersion ${this.doc.dpVersion} requires chainId on every evm contract of onChain or ` +
+          `seriesRegistry provenance: ${missing.map(f => f.reason).join('; ')}. Set chainId ` +
+          `(e.g. "eip155:1"), or declare dpVersion 1.1.0 if the network is not known.`
+      );
+    }
+    const defaultVersion = missing.length ? '1.1.0' : '1.2.0';
+
     const out: Playlist = {
-      dpVersion: String(this.doc.dpVersion ?? '1.1.0') as Playlist['dpVersion'],
+      dpVersion: String(this.doc.dpVersion ?? defaultVersion) as Playlist['dpVersion'],
       title: String(this.doc.title ?? ''),
       items: this.doc.items,
       id: this.doc.id,

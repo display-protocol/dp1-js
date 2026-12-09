@@ -1,6 +1,7 @@
 import { resolve } from './helpers.js';
 import type {
   Chain,
+  ChainIDString,
   Contract,
   Dependency,
   ProvenanceBlock,
@@ -18,6 +19,16 @@ export class ContractBuilder {
 
   chain(value: Chain) {
     this.contract.chain = value;
+    return this;
+  }
+
+  /**
+   * The network the contract is on, as a CAIP-2 chain id: `eip155:1`, `eip155:42161`,
+   * `tezos:NetXdQprcVkpaWU`. `chain` names only the family, so set both; `build()` rejects a
+   * `chainId` without `chain`, or one whose namespace disagrees with it.
+   */
+  chainId(value: ChainIDString) {
+    this.contract.chainId = value;
     return this;
   }
 
@@ -67,6 +78,11 @@ export class DependencyBuilder {
   private dep: Dependency = {};
   chain(value: Chain) {
     this.dep.chain = value;
+    return this;
+  }
+  /** The network the dependency is on, as a CAIP-2 chain id; see `ContractBuilder.chainId`. */
+  chainId(value: ChainIDString) {
+    this.dep.chainId = value;
     return this;
   }
   standard(value: TokenStandard) {

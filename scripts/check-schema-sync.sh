@@ -37,9 +37,22 @@ git -C "$dp1" cat-file -e "${pin}^{commit}" 2>/dev/null || {
 # removal in the next major, which is its own breaking change rather than part of a schema sync.
 local_only=(core/playlist-group.json)
 
-# Upstream keeps core schemas under core/<version>/schemas/; this package embeds them one level
-# up, without the version segment.
-embedded_path() { sed -E 's#^core/[^/]+/schemas/#core/#' <<<"$1"; }
+# Upstream keeps core schemas under core/<version>/schemas/ and names the current version with
+# the core/latest symlink. This package embeds the current version one level up, without the
+# version segment (core/playlist.json), and every earlier version under its own segment
+# (core/v1.1.0/playlist.json). Earlier versions stay embedded because the spec freezes them rather
+# than deleting them, and a released extension may keep referencing one by $id: channels v1.1.0
+# still takes Entity from the v1.1.0 Ref Manifest after core moved to v1.2.0. Mapping every
+# version to core/ — what this did while the spec had one — would make two upstream files claim
+# one embedded path.
+latest=$(git -C "$dp1" show "$pin:core/latest" 2>/dev/null | tr -d '[:space:]' | sed -E 's#/+$##')
+[[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+  echo "cannot read the current core version from dp1 $pin:core/latest (got '${latest}')"
+  exit 2
+}
+embedded_path() {
+  sed -E -e "s#^core/${latest//./\\.}/schemas/#core/#" -e 's#^core/([^/]+)/schemas/#core/\1/#' <<<"$1"
+}
 
 # mapped accumulates one embedded path per line. A newline-delimited string rather than an
 # associative array: macOS ships bash 3.2, where `declare -A` does not exist, and this script is
@@ -57,6 +70,12 @@ while read -r up; do
   }
   node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(d&&typeof d==="object"&&!Array.isArray(d)&&"$schema" in d&&"$id" in d?0:1)' "$blob" 2>/dev/null || continue
   local_path="$(embedded_path "$up")"
+  # Two upstream schemas on one embedded path would overwrite each other under --write and
+  # compare against whichever came last under check, so the second is an error, not a sync.
+  if printf '%s' "$mapped" | grep -qxF "$local_path"; then
+    echo "collision: dp1 $up maps to src/schema/$local_path, which another upstream schema already claims"
+    exit 2
+  fi
   mapped="${mapped}${local_path}
 "
   dst="src/schema/$local_path"
