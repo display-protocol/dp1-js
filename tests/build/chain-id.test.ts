@@ -47,6 +47,8 @@ function onChainItem(contract: Record<string, unknown>): PlaylistItem {
 
 // --- schema: shape, and agreement between chain and chainId -------------------------------
 
+const SOLANA = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp';
+
 test('contract schema accepts a chainId whose namespace agrees with chain', () => {
   const ok: Array<Record<string, unknown>> = [
     { chain: 'evm', chainId: 'eip155:1' },
@@ -79,6 +81,7 @@ test('contract schema rejects a chainId that disagrees with chain or is malforme
     ['not CAIP-2', { chain: 'other', chainId: '42161' }],
     ['chainId without chain', { chainId: 'eip155:1' }],
     ['chainId not a string', { chain: 'evm', chainId: 1 }],
+    ['any chainId under bitmark', { chain: 'bitmark', chainId: SOLANA }],
   ];
   for (const [name, contract] of bad) {
     assert.throws(() => ValidateContract(contract), isValidationError, name);
@@ -103,6 +106,13 @@ test('dependency schema applies the same agreement rule', () => {
     isValidationError
   );
   assert.throws(() => ValidateDependency({ chainId: 'eip155:42161' }), isValidationError);
+  assert.throws(() => ValidateDependency({ chain: 'bitmark', chainId: SOLANA }), isValidationError);
+});
+
+test('bitmark carries no chainId, and is valid without one', () => {
+  // §6: the family has one network and no registered CAIP-2 namespace.
+  assert.doesNotThrow(() => ValidateContract({ chain: 'bitmark', tokenId: '1' }));
+  assert.doesNotThrow(() => ValidateDependency({ chain: 'bitmark', uri: 'https://example.com/a' }));
 });
 
 // --- builders ----------------------------------------------------------------------------

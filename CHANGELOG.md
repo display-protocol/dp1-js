@@ -45,7 +45,7 @@ changes — see `PlaylistBuilder` below.
 
 ### Schemas
 
-- `src/schema/dp1-commit.txt` is pinned to `18fd05d2f276e8064058fb112d73a742882ceabf`, the head of
+- `src/schema/dp1-commit.txt` is pinned to `4a2eb896821a1e1b5e7c584bcef3e23130a09b35`, the head of
   the still-open dp1#70 branch (not yet a commit on `display-protocol/dp1`'s default branch).
   **Re-point it to the merge commit when dp1#70 lands**, before this is released.
 - The spec now keeps two core versions (`core/v1.1.0/`, frozen, and `core/v1.2.0/`).
