@@ -3,6 +3,7 @@ export {
   PlaylistWithPlaylistsExtension,
   PlaylistGroup,
   RefManifest,
+  Profile,
   ChannelsExtension,
   PlaylistsExtensionFragment,
   PlaylistItem,

@@ -1,0 +1,207 @@
+/**
+ * Core Profile (DP-1 core v1.2.0 `profile.md`, profileVersion 0.1.0): signing a profile, and
+ * the acceptance rules a consumer applies to one it fetched for a referring Entity (§4.2–§4.4).
+ *
+ * Fetching `Entity.ref`, caching, and applying an accepted profile over the inline Entity
+ * (§4.5) are the consumer's; this module decides only whether a given profile counts for a
+ * given entry, and by whose signature.
+ */
+import type { Profile, ProfileSignature, ProfileSignatureRole } from '../build/types.js';
+import { Profile as ValidateProfile } from '../validate/index.js';
+import { RoleSubject, SignMulti, VerifyMultiSignature } from '../sign/index.js';
+
+type Raw = Buffer | string;
+type Signer = Parameters<typeof SignMulti>[1];
+
+const didPkhEip155Prefix = 'did:pkh:eip155:';
+
+function toRaw(doc: Raw | Profile): Raw {
+  return typeof doc === 'string' || Buffer.isBuffer(doc) ? doc : JSON.stringify(doc);
+}
+
+function parse(raw: Raw): unknown {
+  return JSON.parse(Buffer.isBuffer(raw) ? raw.toString('utf8') : raw);
+}
+
+/**
+ * Compare two DIDs as profile.md §4.3 does: as strings, except that the address in a
+ * `did:pkh:eip155` identifier is case-insensitive. Any other difference, including in the
+ * chain id or the method, makes them different DIDs.
+ */
+export function SameDID(a: string, b: string): boolean {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  if (a === b) return true;
+  if (!a.startsWith(didPkhEip155Prefix) || !b.startsWith(didPkhEip155Prefix)) return false;
+  const cut = (d: string) => {
+    const i = d.lastIndexOf(':');
+    return [d.slice(0, i), d.slice(i + 1).toLowerCase()] as const;
+  };
+  const [pa, aa] = cut(a);
+  const [pb, ab] = cut(b);
+  return pa === pb && aa === ab;
+}
+
+/**
+ * Sign a Profile per DP-1 §7.1.1 (JCS over the document without `signatures`, SHA-256 as
+ * `payload_hash`) and return the signature object to append to `signatures`. Existing
+ * signatures are outside the signed bytes, so a subject and a publisher sign the same payload.
+ *
+ * `role` is descriptive and grants nothing to a consumer (§5.1), but a signature that calls
+ * itself `subject` from a key other than `entity.key` misstates who wrote it, so it is refused
+ * here rather than published.
+ */
+export function SignProfile(
+  profile: Raw | Profile,
+  signer: Signer,
+  role: ProfileSignatureRole,
+  ts: string
+): ProfileSignature {
+  const raw = toRaw(profile);
+  const sig = SignMulti(raw, signer, role, ts, 'profile') as ProfileSignature;
+  if (role === RoleSubject) {
+    const key = (parse(raw) as { entity?: { key?: unknown } })?.entity?.key;
+    if (typeof key !== 'string' || !SameDID(sig.kid, key)) {
+      throw new Error(
+        `dp1: a "subject" signature must come from the profile's entity.key; signer is ${sig.kid}`
+      );
+    }
+  }
+  return sig;
+}
+
+/**
+ * The `kid`s of the profile's signatures that verify (§5.1). A signature that does not verify,
+ * or uses an algorithm with no registered verifier, is ignored rather than failing the
+ * profile: it confers nothing. The public key comes from the `kid` itself (`did:key` for
+ * ed25519, `did:pkh:eip155` recovery for eip191), never from the profile's host.
+ */
+export function VerifiedProfileSigners(profile: Raw | Profile): string[] {
+  const raw = toRaw(profile);
+  const doc = parse(raw) as { signatures?: unknown };
+  if (!Array.isArray(doc.signatures)) return [];
+  const kids: string[] = [];
+  for (const sig of doc.signatures as ProfileSignature[]) {
+    try {
+      VerifyMultiSignature(raw, sig);
+      if (!kids.some(k => SameDID(k, sig.kid))) kids.push(sig.kid);
+    } catch {
+      // Ignored: a signature that does not verify confers nothing (§5.1).
+    }
+  }
+  return kids;
+}
+
+/** Whose signature made a profile count for an entry (§4.3, in order of preference). */
+export type ProfileTrust = 'subject' | 'publisher';
+
+/** Why `AcceptProfile` refused a profile. The consumer shows the inline Entity in every case. */
+export type ProfileRejection =
+  /** The referring entry has no `key`; a consumer must not follow `ref` then (§4.1). */
+  | 'entry-has-no-key'
+  /** Not valid against `schemas/profile.json` (§4.2 condition 1). */
+  | 'schema'
+  /** No signature verifies (§4.2 condition 2). */
+  | 'no-verified-signature'
+  /** `entity.key` is not the referring entry's `key` (§4.2 condition 3). */
+  | 'subject-mismatch'
+  /** No verified signer is the subject or a trusted publisher (§4.2 condition 4, §4.3). */
+  | 'no-counted-signer'
+  /** `updated` is more than the allowed skew in the future (§4.4). */
+  | 'updated-in-future';
+
+export type AcceptProfileOptions = {
+  /** The referring entry's `key`: the subject the profile has to be about. */
+  entryKey: string | undefined;
+  /**
+   * Signers the consumer has chosen to trust for profiles (§4.3). Signing the referring
+   * document does not make a signer count; pass it here if the consumer trusts it.
+   */
+  trustedPublishers?: Iterable<string>;
+  /** Clock for the `updated` check; defaults to now. */
+  now?: Date;
+  /** How far in the future `updated` may be, in milliseconds; defaults to 5 minutes (§4.4). */
+  maxClockSkewMs?: number;
+};
+
+export type AcceptProfileResult =
+  | {
+      accepted: true;
+      profile: Profile;
+      /** `subject` when the subject signed, otherwise `publisher` (§4.3). */
+      trust: ProfileTrust;
+      /** The verified signer that counted: the subject's DID, or the trusted publisher's. */
+      signer: string;
+      /** Every `kid` whose signature verified, counted or not. */
+      verifiedSigners: string[];
+    }
+  | {
+      accepted: false;
+      reason: ProfileRejection;
+      /** Every `kid` whose signature verified; empty when the profile was refused earlier. */
+      verifiedSigners: string[];
+    };
+
+/**
+ * Decide whether a fetched profile is accepted for the referring entry whose `key` is
+ * `entryKey` (profile.md §4.2): it validates, a signature verifies, it is about that entry's
+ * subject, and its signer counts — the subject first, then a trusted publisher (§4.3). A
+ * profile whose `updated` is more than five minutes ahead is refused too (§4.4's SHOULD).
+ *
+ * Never throws for a bad profile: a refusal is a result, and the consumer falls back to the
+ * inline Entity (§4.1). Version ordering against a cached profile (§4.4) is left to the caller,
+ * which holds the cache.
+ */
+export function AcceptProfile(
+  profile: Raw | Profile,
+  options: AcceptProfileOptions
+): AcceptProfileResult {
+  const entryKey = options.entryKey;
+  if (typeof entryKey !== 'string' || entryKey === '')
+    return { accepted: false, reason: 'entry-has-no-key', verifiedSigners: [] };
+
+  let raw: Raw;
+  let doc: Profile;
+  try {
+    raw = toRaw(profile);
+    doc = parse(raw) as Profile;
+    ValidateProfile(doc);
+  } catch {
+    return { accepted: false, reason: 'schema', verifiedSigners: [] };
+  }
+
+  const verifiedSigners = VerifiedProfileSigners(raw);
+  if (verifiedSigners.length === 0)
+    return { accepted: false, reason: 'no-verified-signature', verifiedSigners };
+
+  const subject = doc.entity.key;
+  if (!SameDID(subject, entryKey))
+    return { accepted: false, reason: 'subject-mismatch', verifiedSigners };
+
+  const updated = Date.parse(doc.updated);
+  const limit = (options.now ?? new Date()).getTime() + (options.maxClockSkewMs ?? 300_000);
+  if (!Number.isFinite(updated) || updated > limit)
+    return { accepted: false, reason: 'updated-in-future', verifiedSigners };
+
+  const bySubject = verifiedSigners.find(kid => SameDID(kid, subject));
+  if (bySubject !== undefined)
+    return {
+      accepted: true,
+      profile: structuredClone(doc),
+      trust: 'subject',
+      signer: bySubject,
+      verifiedSigners,
+    };
+
+  const trusted = [...(options.trustedPublishers ?? [])];
+  const byPublisher = verifiedSigners.find(kid => trusted.some(t => SameDID(kid, t)));
+  if (byPublisher !== undefined)
+    return {
+      accepted: true,
+      profile: structuredClone(doc),
+      trust: 'publisher',
+      signer: byPublisher,
+      verifiedSigners,
+    };
+
+  return { accepted: false, reason: 'no-counted-signer', verifiedSigners };
+}

@@ -420,6 +420,13 @@ export interface Entity {
   /** Ordered by the producer's preference; when only one fits, show the first. */
   biographies?: Biography[];
   links?: Link[];
+  /**
+   * Absolute URI of a signed Profile of this entity (core `profile.md`, Ref Manifest
+   * refVersion 1.4.0). Requires `key`: the profile is bound to the subject's DID, not to
+   * where it is hosted, and the schema refuses `ref` without `key`. Not hash-pinned — the
+   * profile carries its own signature. The inline members are the fallback.
+   */
+  ref?: string;
 }
 
 /**
@@ -545,4 +552,29 @@ export interface Channel {
   coverImage?: string;
   signatures?: ChannelSignature[];
   signature?: string;
+}
+
+// Profile document (core v1.2.0 profile.md, profileVersion 0.1.0)
+
+/** `signatures[].role` values a Profile allows. Descriptive only: not covered by the signature. */
+export type ProfileSignatureRole = 'subject' | 'publisher' | 'institution' | 'agent' | 'feed';
+
+export interface ProfileSignature extends Omit<Signature, 'role'> {
+  role: ProfileSignatureRole;
+}
+
+/** The Profile's `entity`: the core Entity with `key` required and without `role` or `ref`. */
+export type ProfileSubject = Omit<Entity, 'role' | 'ref' | 'key'> & { key: string };
+
+/**
+ * A signed, updatable description of one person or organization (core `profile.md`). An
+ * Entity names it with `ref`. `signatures` is required on the wire; a builder emits the
+ * unsigned draft, which is then signed with `SignProfile`.
+ */
+export interface Profile {
+  profileVersion: DPVersionString;
+  /** RFC 3339 date-time this version was written; inside the signed bytes, orders versions. */
+  updated: string;
+  entity: ProfileSubject;
+  signatures?: ProfileSignature[];
 }

@@ -23,6 +23,15 @@ export class EntityBuilder {
     return this;
   }
 
+  /**
+   * URI of a signed Profile of this entity (core `profile.md`). Requires `key`: `build()`
+   * refuses an entity that carries `ref` without one.
+   */
+  ref(value: string) {
+    this.entity.ref = value;
+    return this;
+  }
+
   /** Opaque, producer-scoped label. Not an identity. */
   id(value: string) {
     this.entity.id = value;
@@ -102,6 +111,7 @@ export class EntityBuilder {
       ...(this.entity.avatar === undefined ? {} : { avatar: this.entity.avatar }),
       ...(this.entity.biographies === undefined ? {} : { biographies: this.entity.biographies }),
       ...(this.entity.links === undefined ? {} : { links: this.entity.links }),
+      ...(this.entity.ref === undefined ? {} : { ref: String(this.entity.ref) }),
     };
     ValidateEntity(out);
     return structuredClone(out);

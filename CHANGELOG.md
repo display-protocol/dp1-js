@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+Implements the draft **Profile** document and `Entity.ref` from
+[display-protocol/dp1#68](https://github.com/display-protocol/dp1/pull/68) (core v1.2.0
+`profile.md`, profileVersion 0.1.0; Ref Manifest refVersion 1.4.0). Not released until that spec
+PR merges; the schema pin is its branch head.
+
+### Added
+
+- `Entity.ref` and `EntityBuilder.ref()`. The core schema refuses `ref` without `key` or not a
+  string (playlist artists, curators and note authors); `ChannelBuilder.build()` applies the same
+  rule to channel curators and the publisher, which `ValidateChannel` leaves unchecked because the
+  channels extension uses the v1.1.0 Entity.
+- `Profile`, `ProfileSubject`, `ProfileSignature`, `ProfileSignatureRole` types; `ProfileBuilder`
+  and `ProfileVersion`; `ValidateProfile` and `ValidateProfileSubject` (embedded
+  `schemas/profile.json`).
+- `SignProfile`, `VerifiedProfileSigners`, `AcceptProfile` (profile.md §4.2–§4.4: subject vs
+  trusted-publisher trust, `entity.key` against the entry's `key`, future `updated` refused) and
+  `SameDID`. `RoleSubject`; `SignMulti*` take `kind: 'profile'`.
+
+### Changed
+
+- A `ref` member on an Entity that is not a string, or appears without `key`, previously
+  unchecked, is now invalid (Ref Manifest 1.4.0).
+
 ## 2.9.0 — 2026-12-09
 
 Implements **DP-1 core v1.2.0**: `provenance.contract.chainId`

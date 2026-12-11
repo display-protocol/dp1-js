@@ -61,6 +61,8 @@ export {
   PlaylistItemWithPlaylistsExtension as ValidatePlaylistItemWithPlaylistsExtension,
   PlaylistsExtensionFragment as ValidatePlaylistsExtensionFragment,
   RefManifest as ValidateRefManifest,
+  Profile as ValidateProfile,
+  ProfileSubject as ValidateProfileSubject,
   Note as ValidateNote,
   Entity as ValidateEntity,
   DynamicQuery as ValidateDynamicQuery,
@@ -114,6 +116,8 @@ export {
   PlaylistGroupBuilder,
   ChannelBuilder,
   RefManifestBuilder,
+  ProfileBuilder,
+  ProfileVersion,
   resolve,
   nowIso,
   generateId,
@@ -165,7 +169,18 @@ export type {
   ChannelSignatureRole,
   PlaylistGroup,
   RefManifest,
+  Profile,
+  ProfileSignature,
+  ProfileSignatureRole,
+  ProfileSubject,
 } from './build/index.js';
+export { SameDID, SignProfile, VerifiedProfileSigners, AcceptProfile } from './profile/index.js';
+export type {
+  ProfileTrust,
+  ProfileRejection,
+  AcceptProfileOptions,
+  AcceptProfileResult,
+} from './profile/index.js';
 
 export const SchemaHooks = {
   PlaylistCoreSchemaValidate: validate.Playlist,
