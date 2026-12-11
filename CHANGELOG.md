@@ -21,6 +21,9 @@ PR merges; the schema pin is its branch head.
 - `SignProfile`, `VerifiedProfileSigners`, `AcceptProfile` (profile.md §4.2–§4.4: subject vs
   trusted-publisher trust, `entity.key` against the entry's `key`, future `updated` refused) and
   `SameDID`. `RoleSubject`; `SignMulti*` take `kind: 'profile'`.
+- `ParseAndValidateProfile`, `SchemaHooks.ProfileSchemaValidate`, `ErrorCode.ProfileInvalid`.
+- `RefManifestBuilder` defaults `refVersion` to `1.4.0` when an artist, or an author credited on
+  one of its links, carries `ref`.
 
 ### Changed
 

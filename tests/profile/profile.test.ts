@@ -9,10 +9,15 @@ import {
   AcceptProfile,
   ChannelBuilder,
   EntityBuilder,
+  ErrorCode,
   EthereumAddressToDIDPKH,
+  MetadataBuilder,
   NewEd25519Signer,
   NewEthereumSigner,
+  ParseAndValidateProfile,
   PayloadHashString,
+  RefManifestBuilder,
+  SchemaHooks,
   ProfileBuilder,
   ProfileVersion,
   SameDID,
@@ -190,6 +195,37 @@ test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enf
   assert.equal(ok.publisher?.ref, 'https://p.example/p.json');
 });
 
+test('RefManifestBuilder defaults refVersion to 1.4.0 when an artist, or a link author, carries ref', () => {
+  const withRef = new RefManifestBuilder()
+    .metadata(
+      new MetadataBuilder()
+        .title('T')
+        .addArtist(new EntityBuilder().name('A').key(subjectKid).ref('https://a.example/p.json'))
+    )
+    .build();
+  assert.equal(withRef.refVersion, '1.4.0');
+
+  const viaAuthor = new RefManifestBuilder()
+    .metadata(
+      new MetadataBuilder().title('T').addArtist(
+        new EntityBuilder().name('A').addLink({
+          type: 'article',
+          url: 'https://news.example/a',
+          authors: [{ name: 'W', key: publisherKid, ref: 'https://w.example/p.json' }],
+        })
+      )
+    )
+    .build();
+  assert.equal(viaAuthor.refVersion, '1.4.0');
+
+  const withoutRef = new RefManifestBuilder()
+    .metadata(
+      new MetadataBuilder().title('T').addArtist(new EntityBuilder().name('A').key(subjectKid))
+    )
+    .build();
+  assert.equal(withoutRef.refVersion, '1.2.0');
+});
+
 // --- Profile document ---
 
 test('ProfileBuilder emits the unsigned draft with the current profileVersion', () => {
@@ -219,6 +255,17 @@ test('ProfileBuilder refuses an entity without key, with role, or with ref', () 
   assert.doesNotThrow(() => ValidateProfileSubject({ name: 'A', key: subjectKid }));
   // The plain Entity validator still allows role on a referring entry.
   assert.doesNotThrow(() => ValidateEntity({ name: 'A', role: 'artist' }));
+});
+
+test('ParseAndValidateProfile returns the signed profile and codes a schema failure', () => {
+  const doc = readFileSync(join(fixtures, 'profiles/self-signed-profile.json'), 'utf8');
+  assert.equal(ParseAndValidateProfile(doc).profileVersion, '0.1.0');
+  assert.equal(SchemaHooks.ProfileSchemaValidate, ValidateProfile);
+  const missingKey = readFileSync(join(fixtures, 'profiles/rejected/entity-missing-key.json'));
+  assert.throws(
+    () => ParseAndValidateProfile(missingKey),
+    (err: unknown) => (err as { code?: string }).code === ErrorCode.ProfileInvalid
+  );
 });
 
 // --- Signing (DP-1 §7.1.1 over the profile without signatures) ---

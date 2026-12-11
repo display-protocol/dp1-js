@@ -189,6 +189,7 @@ export const SchemaHooks = {
   PlaylistGroupSchemaValidate: validate.PlaylistGroup,
   RefManifestSchemaValidate: validate.RefManifest,
   ChannelExtensionSchemaValidate: validate.ChannelsExtension,
+  ProfileSchemaValidate: validate.Profile,
 };
 
 function collectErrorDetails(err: unknown) {
@@ -334,6 +335,24 @@ export function ParseAndValidateChannel(data: Buffer | string) {
   assertString(doc.version, 'version', 'channel');
   assertString(doc.created, 'created', 'channel');
   assertArray(doc.playlists, 'playlists', 'channel');
+  return doc;
+}
+
+/**
+ * Schema-validate a signed Profile (core `profile.md`) and return it. Schema only: whether
+ * it counts for a referring entry is `AcceptProfile`'s question.
+ */
+export function ParseAndValidateProfile(data: Buffer | string) {
+  try {
+    SchemaHooks.ProfileSchemaValidate(data);
+  } catch (err) {
+    throw errors.codeFromValidation(errors.ErrorCode.ProfileInvalid, err) ?? err;
+  }
+  const doc = assertObject(decodeJSON(data, 'profile'), 'profile');
+  assertString(doc.profileVersion, 'profileVersion', 'profile');
+  assertString(doc.updated, 'updated', 'profile');
+  assertObject(doc.entity, 'profile');
+  assertArray(doc.signatures, 'signatures', 'profile');
   return doc;
 }
 
