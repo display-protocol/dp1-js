@@ -193,6 +193,44 @@ test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enf
     .publisher({ name: 'P', key: publisherKid, ref: 'https://p.example/p.json' })
     .build();
   assert.equal(ok.publisher?.ref, 'https://p.example/p.json');
+
+  // An entity nested in links[].authors is checked even when its parent carries no ref.
+  const linkWithAuthor = (author: { name: string; key?: string; ref: string }) => ({
+    type: 'article',
+    url: 'https://example.com/article',
+    authors: [author],
+  });
+  const keyless = linkWithAuthor({ name: 'W', ref: 'https://w.example/p.json' });
+  assert.throws(
+    () =>
+      new ChannelBuilder()
+        .slug('c')
+        .title('C')
+        .addPlaylist('https://feed.example/p/1')
+        .publisher({ name: 'P', links: [keyless] } as never)
+        .build(),
+    isValidationError
+  );
+  assert.throws(
+    () =>
+      new ChannelBuilder()
+        .slug('c')
+        .title('C')
+        .addPlaylist('https://feed.example/p/1')
+        .addCurator({ name: 'A', links: [keyless] } as never)
+        .build(),
+    isValidationError
+  );
+  const nestedOk = new ChannelBuilder()
+    .slug('c')
+    .title('C')
+    .addPlaylist('https://feed.example/p/1')
+    .publisher({
+      name: 'P',
+      links: [linkWithAuthor({ name: 'W', key: publisherKid, ref: 'https://w.example/p.json' })],
+    } as never)
+    .build();
+  assert.equal(nestedOk.publisher?.links?.[0]?.authors?.[0]?.ref, 'https://w.example/p.json');
 });
 
 test('RefManifestBuilder defaults refVersion to 1.4.0 when an artist, or a link author, carries ref', () => {
