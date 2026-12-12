@@ -2,12 +2,11 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 2.10.0 — 2026-12-12
 
 Implements the draft **Profile** document and `Entity.ref` from
 [display-protocol/dp1#68](https://github.com/display-protocol/dp1/pull/68) (core v1.2.0
-`profile.md`, profileVersion 0.1.0; Ref Manifest refVersion 1.4.0). Not released until that spec
-PR merges; the schema pin is its branch head.
+`profile.md`, profileVersion 0.1.0; Ref Manifest refVersion 1.4.0).
 
 ### Added
 
@@ -29,6 +28,11 @@ PR merges; the schema pin is its branch head.
 
 - A `ref` member on an Entity that is not a string, or appears without `key`, previously
   unchecked, is now invalid (Ref Manifest 1.4.0).
+
+### Schemas
+
+- `src/schema/dp1-commit.txt` is pinned to `53284db246f7ed9e469f60f8c6252c78ef75a95a`, the merge
+  of dp1#68.
 
 ## 2.9.0 — 2026-12-09
 
