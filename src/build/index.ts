@@ -12,3 +12,4 @@ export * from './playlist.js';
 export * from './playlist-group.js';
 export * from './channel.js';
 export * from './ref-manifest.js';
+export * from './profile.js';

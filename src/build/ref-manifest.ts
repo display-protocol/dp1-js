@@ -73,14 +73,17 @@ export class RefManifestBuilder {
 
     // An unset version follows the fields the document carries: artist profile fields exist
     // only from refVersion 1.1.0, and medium / permissions / imageRendering only from 1.2.0
-    // (spec §4.1), so the default follows suit — highest first, since a 1.2.0 feature implies
+    // (spec §4.1), and Entity.ref only from 1.4.0 (Ref Manifest §4.2, profile.md), so the
+    // default follows suit — highest first, since a 1.2.0 feature implies
     // the 1.1.0 ones are also fine to carry. An explicit `.refVersion()` still wins; the SDK
     // validates shape only and does not police the pairing.
-    const defaultVersion = has12Features(this.doc)
-      ? '1.2.0'
-      : hasArtistProfile(this.doc.metadata)
-        ? '1.1.0'
-        : '0.1.0';
+    const defaultVersion = has14Features(this.doc)
+      ? '1.4.0'
+      : has12Features(this.doc)
+        ? '1.2.0'
+        : hasArtistProfile(this.doc.metadata)
+          ? '1.1.0'
+          : '0.1.0';
 
     const out: RefManifest = {
       refVersion: String(this.doc.refVersion ?? defaultVersion) as RefManifest['refVersion'],
@@ -150,4 +153,19 @@ function has12Features(doc: Partial<RefManifest>): boolean {
     doc.controls?.display?.imageRendering !== undefined ||
     (doc.metadata?.artists ?? []).some(hasEntity12Features)
   );
+}
+
+/** True when an Entity carries `ref`, a refVersion 1.4.0 field (Ref Manifest §4.2,
+ * profile.md), on itself or on a `links[].authors` entry it holds. */
+function hasEntityRef(entity: Entity): boolean {
+  return (
+    entity.ref !== undefined ||
+    (entity.links ?? []).some(link => (link.authors ?? []).some(hasEntityRef))
+  );
+}
+
+/** True when the document carries a refVersion 1.4.0 field: an artist (or an author
+ * credited on one of its links) with `ref`. */
+function has14Features(doc: Partial<RefManifest>): boolean {
+  return (doc.metadata?.artists ?? []).some(hasEntityRef);
 }

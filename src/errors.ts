@@ -16,6 +16,7 @@ export const ErrorCode = Object.freeze({
   PlaylistGroupInvalid: 'playlistGroupInvalid',
   RefManifestInvalid: 'refManifestInvalid',
   ChannelInvalid: 'channelInvalid',
+  ProfileInvalid: 'profileInvalid',
   SigInvalid: 'sigInvalid',
   LicenseDenied: 'licenseDenied',
   ReproMismatch: 'reproMismatch',

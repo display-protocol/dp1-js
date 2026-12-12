@@ -28,6 +28,8 @@ function readSchema(relativePath) {
 const playlist = readSchema('core/playlist.json');
 const playlistGroup = readSchema('core/playlist-group.json');
 const refManifest = readSchema('core/ref-manifest.json');
+// Core Profile (draft, profileVersion 0.1.0): its `entity` `$ref`s the v1.2.0 Ref Manifest Entity.
+const profile = readSchema('core/profile.json');
 // Core v1.1.0 is frozen upstream and embedded under its own segment. Only its Ref Manifest is
 // registered: the channels extension (released, v1.1.0) still takes `$defs/Entity` from the
 // v1.1.0 `$id`, and Ajv has to resolve that reference. The v1.1.0 playlist schema and its bundle
@@ -65,6 +67,7 @@ const schemas = [
   playlist,
   playlistGroup,
   refManifest,
+  profile,
   refManifestV110,
   channel,
   playlistsExt,
@@ -156,6 +159,24 @@ function addUnsignedComposedSchema(composed, rewrite) {
   return composedId;
 }
 
+/**
+ * The Profile requires `signatures` through its top-level `required`, not through an `anyOf`
+ * as the playlist-shaped documents do, so its unsigned variant drops that one entry instead.
+ * Used by `ProfileBuilder` and `{ requireSignatures: false }`.
+ */
+function addUnsignedProfileSchema() {
+  const id = unsignedSchemaId(profile.$id);
+  if (ajv.getSchema(id)) return id;
+  if (!Array.isArray(profile.required) || !profile.required.includes('signatures')) {
+    throw new Error(`generate-validators: ${profile.$id} no longer requires signatures`);
+  }
+  const unsigned = structuredClone(profile);
+  unsigned.required = profile.required.filter(field => field !== 'signatures');
+  unsigned.$id = id;
+  ajv.addSchema(unsigned);
+  return id;
+}
+
 /** Playlists extension: core bundle + extension fragment. */
 function addUnsignedPlaylistWithExtensionSchema() {
   return addUnsignedComposedSchema(playlistWithExt, ref =>
@@ -192,6 +213,9 @@ const validators = {
   playlistWithExtUnsigned: addUnsignedPlaylistWithExtensionSchema(),
   playlistItemWithExt: playlistItemWithExt.$id,
   refManifest: refManifest.$id,
+  profile: profile.$id,
+  profileUnsigned: addUnsignedProfileSchema(),
+  profileSubject: `${profile.$id}#/$defs/Subject`,
   playlistsExt: playlistsExt.$id,
 
   contentRatingExt: contentRatingExt.$id,

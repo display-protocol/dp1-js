@@ -28,12 +28,22 @@ const playlistRoles: ReadonlySet<string> = new Set([
   RoleLicensor,
 ]);
 const channelRoles: ReadonlySet<string> = new Set([...playlistRoles, RolePublisher]);
+/** Profile signatures only (core profile.md §5.1): the subject signing its own profile. */
+export const RoleSubject = 'subject';
+const profileRoles: ReadonlySet<string> = new Set([
+  RoleSubject,
+  RolePublisher,
+  RoleInstitution,
+  RoleAgent,
+  RoleFeed,
+]);
 
 /** Which schema's `signatures[].role` enum the signature is for. Defaults to `'playlist'`. */
-export type SignDocumentKind = 'playlist' | 'channel';
+export type SignDocumentKind = 'playlist' | 'channel' | 'profile';
 
 function assertRole(role: string, kind: SignDocumentKind | undefined) {
-  const allowed = kind === 'channel' ? channelRoles : playlistRoles;
+  const allowed =
+    kind === 'channel' ? channelRoles : kind === 'profile' ? profileRoles : playlistRoles;
   if (!allowed.has(role))
     throw new Error(`dp1: role "${role}" is not allowed for a ${kind ?? 'playlist'} signature`);
 }

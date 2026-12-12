@@ -1,7 +1,10 @@
 import { generateId, nowIso, resolve } from './helpers.js';
 import type { Channel, Entity } from './types.js';
 import type { EntityBuilder } from './entity.js';
-import { ChannelsExtension as ValidateChannel } from '../validate/index.js';
+import {
+  ChannelsExtension as ValidateChannel,
+  Entity as ValidateEntity,
+} from '../validate/index.js';
 
 export class ChannelBuilder {
   private doc: Partial<Channel> = { playlists: [] };
@@ -86,6 +89,15 @@ export class ChannelBuilder {
       ...(this.doc.coverImage === undefined ? {} : { coverImage: this.doc.coverImage }),
     };
     ValidateChannel(out, { requireSignatures: false });
+    // The channels extension still takes Entity from the frozen v1.1.0 Ref Manifest, which does
+    // not declare `ref`, so the channel schema accepts one unchecked (channel.md §3.3). A producer
+    // MUST still write `key` beside it (core profile.md §4.1): check every curator and the
+    // publisher against the current core Entity, which also walks `links[].authors`. Core Entity
+    // differs from v1.1.0 only by `ref` + `dependentRequired { ref: [key] }`, so this refuses
+    // nothing the channel schema accepts except a `ref` without `key` (or not a string).
+    for (const entity of [...(out.curators ?? []), ...(out.publisher ? [out.publisher] : [])]) {
+      ValidateEntity(entity);
+    }
     return structuredClone(out);
   }
 }
