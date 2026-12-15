@@ -9,9 +9,9 @@ export const ProfileVersion = '0.1.0';
 /**
  * Builds an unsigned Profile (core `profile.md`): one person or organization, described once
  * and pointed to by `Entity.ref`. Sign the result with `SignProfile` — the subject with the
- * key in `entity.key`, or a publisher with its own.
+ * key in `entity.key` (a subject signature needs one), or a publisher with its own.
  *
- * The entity is the core Entity with `key` required and without `role` or `ref`; `build()`
+ * The entity is the core Entity with `id` (a UUID) required and without `role` or `ref`; `build()`
  * refuses anything else rather than dropping it, so a caller never signs a profile that says
  * less than it passed in.
  */

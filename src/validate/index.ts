@@ -159,14 +159,15 @@ export function PlaylistWithPlaylistsAndContentRatingExtensions(
 }
 /**
  * Validate a Profile document (core `profile.md`, `schemas/profile.json`). Schema only: the
- * acceptance rules of profile.md §4.2 — a verifying signature, the entry's `key`, whose signer
- * counts — are prose, checked by `AcceptProfile`. Defaults to requiring `signatures`; pass
- * `{ requireSignatures: false }` for an unsigned draft.
+ * acceptance rules of profile.md §4.2 — a verifying signature, the entry's `id` matching, a
+ * signer that counts (the entry's `key` or a trusted publisher) — are prose, checked by
+ * `AcceptProfile`. Defaults to requiring `signatures`; pass `{ requireSignatures: false }` for an
+ * unsigned draft.
  */
 export function Profile(data: Buffer | string | unknown, options?: RequireSignaturesOptions): void {
   validateSignedDocument(validators.profile, validators.profileUnsigned, data, options);
 }
-/** The Profile's `entity`: the core Entity with `key` required and without `role` or `ref`. */
+/** The Profile's `entity`: the core Entity with `id` (a UUID) required and without `role` or `ref`. */
 export const ProfileSubject = (data: Buffer | string | unknown) =>
   validate(validators.profileSubject, data);
 export const RefManifest = (data: Buffer | string | unknown) =>

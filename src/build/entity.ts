@@ -17,24 +17,36 @@ export class EntityBuilder {
     return this;
   }
 
-  /** Verifiable identity in DID format. Optional and informational only. */
+  /**
+   * A DID: the key whose signature on a Profile of this `id` counts as the subject's own.
+   * Optional; absent when the subject does not sign their own Profile.
+   */
   key(value: string) {
     this.entity.key = value;
     return this;
   }
 
   /**
-   * URI of a signed Profile of this entity (core `profile.md`). Requires `key`: `build()`
-   * refuses an entity that carries `ref` without one.
+   * URI of a signed Profile of this entity (core `profile.md`). Requires `id`, a UUID:
+   * `build()` refuses an entity that carries `ref` without one.
    */
   ref(value: string) {
     this.entity.ref = value;
     return this;
   }
 
-  /** Opaque, producer-scoped label. Not an identity. */
+  /**
+   * The identity of a named person (an individual, a group or an organization). A lowercase
+   * UUID is globally unique; any other value is an opaque producer label that cannot carry `ref`.
+   */
   id(value: string) {
     this.entity.id = value;
+    return this;
+  }
+
+  /** Label of the person's profile page, for links. Not an identity: never compared across hosts. */
+  slug(value: string) {
+    this.entity.slug = value;
     return this;
   }
 
@@ -104,6 +116,7 @@ export class EntityBuilder {
       name: String(this.entity.name ?? ''),
       ...(this.entity.key === undefined ? {} : { key: String(this.entity.key) }),
       ...(this.entity.id === undefined ? {} : { id: String(this.entity.id) }),
+      ...(this.entity.slug === undefined ? {} : { slug: String(this.entity.slug) }),
       ...(this.entity.url === undefined ? {} : { url: String(this.entity.url) }),
       ...(this.entity.role === undefined ? {} : { role: this.entity.role }),
       ...(this.entity.location === undefined ? {} : { location: this.entity.location }),

@@ -2,6 +2,33 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+Implements the **identity change** to Profiles and `Entity.ref` (spec branch
+`entity-id-identity` in display-protocol/dp1, Ref Manifest refVersion 1.5.0, profileVersion
+0.1.0, changed in place while it is a draft): `id` is the identity of a named person, `key` only verifies a signature.
+
+### Changed (breaking for `AcceptProfile` callers and for `ref` without `id`)
+
+- `AcceptProfile(profile, { entryId, entryKey?, … })`: `entity.id` must equal the entry's `id`
+  (lowercased UUID, `NormalizeID`); a verified signer counts when it is `entryKey` (when given) or
+  a trusted publisher. An entry without a key is no longer a failure. Reasons: `entry-has-no-id`
+  replaces `entry-has-no-key`; `subject-mismatch` now means id mismatch.
+- Legacy: an entry with `entryKey` and no `entryId` is still judged by the 1.4.0 rule
+  (`entity.key` equals it), in one named branch to be dropped later.
+- `Entity.ref` requires a UUID `id` instead of `key`; `ProfileBuilder` / `ValidateProfileSubject`
+  require `entity.id` (UUID) and make `key` optional; `ProfileVersion` stays `0.1.0` (the spec changes the draft in place);
+  `RefManifestBuilder` defaults `refVersion` to `1.5.0` when an entity carries `ref` or `slug`.
+
+### Added
+
+- `Entity.slug`, `EntityBuilder.slug()`, `NormalizeID`.
+
+### Schemas
+
+- `ref-manifest.json` and `profile.json` are copied from display-protocol/dp1#72 (merge commit `07795cb`);
+  `dp1-commit.txt` is pinned to that merge commit.
+
 ## 2.10.0 — 2026-12-12
 
 Implements the draft **Profile** document and `Entity.ref` from

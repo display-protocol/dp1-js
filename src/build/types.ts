@@ -392,11 +392,16 @@ export interface Entity {
    * fall back to `key`.
    */
   name: string;
-  /** Verifiable identity in DID format. Informational only: signatures carry their own
-   * `kid`, and this field is never used to verify them. */
+  /** A DID: the key whose signature on a Profile of this `id` counts as the subject's own.
+   * Signatures carry their own `kid`; this field is never used to verify them. */
   key?: string;
-  /** Opaque, producer-scoped label. Not an identity. */
+  /**
+   * The identity of a named person. A lowercase UUID is globally unique and may carry `ref`;
+   * any other value is an opaque label scoped to its producer.
+   */
   id?: string;
+  /** Label of the person's profile page, for links (`^[a-z0-9]+(-[a-z0-9]+)*$`, 1–100). Not an identity. */
+  slug?: string;
   /**
    * Legacy single profile URL.
    *
@@ -422,8 +427,8 @@ export interface Entity {
   links?: Link[];
   /**
    * Absolute URI of a signed Profile of this entity (core `profile.md`, Ref Manifest
-   * refVersion 1.4.0). Requires `key`: the profile is bound to the subject's DID, not to
-   * where it is hosted, and the schema refuses `ref` without `key`. Not hash-pinned — the
+   * refVersion 1.5.0). Requires `id`, a UUID: the profile is bound to the person, not to
+   * where it is hosted, and the schema refuses `ref` without one. Not hash-pinned — the
    * profile carries its own signature. The inline members are the fallback.
    */
   ref?: string;
@@ -563,8 +568,8 @@ export interface ProfileSignature extends Omit<Signature, 'role'> {
   role: ProfileSignatureRole;
 }
 
-/** The Profile's `entity`: the core Entity with `key` required and without `role` or `ref`. */
-export type ProfileSubject = Omit<Entity, 'role' | 'ref' | 'key'> & { key: string };
+/** The Profile's `entity`: the core Entity with `id` required and without `role` or `ref`. */
+export type ProfileSubject = Omit<Entity, 'role' | 'ref' | 'id'> & { id: string };
 
 /**
  * A signed, updatable description of one person or organization (core `profile.md`). An
