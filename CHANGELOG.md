@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 2.11.0 — 2026-12-15
 
 Implements the **identity change** to Profiles and `Entity.ref` (spec branch
 `entity-id-identity` in display-protocol/dp1, Ref Manifest refVersion 1.5.0, profileVersion
