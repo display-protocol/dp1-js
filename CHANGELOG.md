@@ -27,7 +27,7 @@ Implements the **identity change** to Profiles and `Entity.ref` (spec branch
 ### Schemas
 
 - `ref-manifest.json` and `profile.json` are copied from display-protocol/dp1#72 (merge commit `07795cb`);
-  `dp1-commit.txt` is re-pinned to the merge commit when it merges.
+  `dp1-commit.txt` is pinned to that merge commit.
 
 ## 2.10.0 — 2026-12-12
 
