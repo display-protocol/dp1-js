@@ -28,7 +28,7 @@ function readSchema(relativePath) {
 const playlist = readSchema('core/playlist.json');
 const playlistGroup = readSchema('core/playlist-group.json');
 const refManifest = readSchema('core/ref-manifest.json');
-// Core Profile (draft, profileVersion 0.2.0): its `entity` `$ref`s the v1.2.0 Ref Manifest Entity.
+// Core Profile (draft, profileVersion 0.1.0): its `entity` `$ref`s the v1.2.0 Ref Manifest Entity.
 const profile = readSchema('core/profile.json');
 // Core v1.1.0 is frozen upstream and embedded under its own segment. Only its Ref Manifest is
 // registered: the channels extension (released, v1.1.0) still takes `$defs/Entity` from the

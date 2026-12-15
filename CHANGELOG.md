@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 Implements the **identity change** to Profiles and `Entity.ref` (spec branch
 `entity-id-identity` in display-protocol/dp1, Ref Manifest refVersion 1.5.0, profileVersion
-0.2.0): `id` is the identity of a named person, `key` only verifies a signature.
+0.1.0, changed in place while it is a draft): `id` is the identity of a named person, `key` only verifies a signature.
 
 ### Changed (breaking for `AcceptProfile` callers and for `ref` without `id`)
 
@@ -17,7 +17,7 @@ Implements the **identity change** to Profiles and `Entity.ref` (spec branch
 - Legacy: an entry with `entryKey` and no `entryId` is still judged by the 1.4.0 rule
   (`entity.key` equals it), in one named branch to be dropped later.
 - `Entity.ref` requires a UUID `id` instead of `key`; `ProfileBuilder` / `ValidateProfileSubject`
-  require `entity.id` (UUID) and make `key` optional; `ProfileVersion` is `0.2.0`;
+  require `entity.id` (UUID) and make `key` optional; `ProfileVersion` stays `0.1.0` (the spec changes the draft in place);
   `RefManifestBuilder` defaults `refVersion` to `1.5.0` when an entity carries `ref` or `slug`.
 
 ### Added
@@ -26,7 +26,7 @@ Implements the **identity change** to Profiles and `Entity.ref` (spec branch
 
 ### Schemas
 
-- `ref-manifest.json` and `profile.json` are copied from display-protocol/dp1#72 at `012aaf7`;
+- `ref-manifest.json` and `profile.json` are copied from display-protocol/dp1#72 (merge commit `07795cb`);
   `dp1-commit.txt` is re-pinned to the merge commit when it merges.
 
 ## 2.10.0 — 2026-12-12

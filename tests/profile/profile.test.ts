@@ -327,7 +327,7 @@ test('ProfileBuilder emits the unsigned draft with the current profileVersion', 
   assert.equal(p.profileVersion, ProfileVersion);
   assert.equal(p.entity.id, aliceId);
   assert.equal(p.entity.key, subjectKid);
-  assert.equal(p.profileVersion, '0.2.0');
+  assert.equal(p.profileVersion, '0.1.0');
   assert.equal(p.signatures, undefined);
   assert.ok(Date.parse(new ProfileBuilder().entity({ name: 'A', id: aliceId }).build().updated));
 });
@@ -373,7 +373,7 @@ test('ProfileBuilder refuses an entity without a UUID id, with role, or with ref
 
 test('ParseAndValidateProfile returns the signed profile and codes a schema failure', () => {
   const doc = readFileSync(join(fixtures, 'profiles/self-signed-profile.json'), 'utf8');
-  assert.equal(ParseAndValidateProfile(doc).profileVersion, '0.2.0');
+  assert.equal(ParseAndValidateProfile(doc).profileVersion, '0.1.0');
   assert.equal(SchemaHooks.ProfileSchemaValidate, ValidateProfile);
   const missingId = readFileSync(join(fixtures, 'profiles/rejected/entity-missing-id.json'));
   assert.throws(
@@ -392,11 +392,11 @@ test('profile payload hash and ed25519 signature are byte-stable', () => {
   // Regression pins: the JCS bytes of this exact profile, and the deterministic signature.
   assert.equal(
     sig.payload_hash,
-    'sha256:10da37e38d074b8cae9f3544c0ed9f27df8e1847dcd327dc6890815c1988b080'
+    'sha256:3ef1e3d635cbaf989340dded16a519202c7bba48b89ce3190ae4a4f79ba81a86'
   );
   assert.equal(
     sig.sig,
-    'bHx4XXpuqYP3fLFn8yPqQK3tCQqdoiXZDolJWDcAVQuzA4A71B_Ui4p1htvITezSb2hqSOD6i2PcvZ4DzZqjCQ'
+    'Kd69vo1Ql1Qc34oC_5iuGo-osoW2PXOun1003AvBsYJRm_vgXKWJMZG4mBlKbDut0hXrq3dpFY3mazd5P-uODw'
   );
   // Signatures already present are outside the signed bytes.
   const signed = withSignatures(p, sig);
@@ -601,7 +601,7 @@ test('an entry without a UUID id (and no legacy key) never accepts a profile', (
 });
 
 test('an invalid profile is refused as a result, not an exception', () => {
-  for (const bad of ['{not json', JSON.stringify({ profileVersion: '0.2.0' })]) {
+  for (const bad of ['{not json', JSON.stringify({ profileVersion: '0.1.0' })]) {
     const res = AcceptProfile(bad, { entryId: aliceId, entryKey: subjectKid, now });
     assert.equal(!res.accepted && res.reason, 'schema');
   }

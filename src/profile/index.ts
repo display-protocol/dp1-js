@@ -1,5 +1,5 @@
 /**
- * Core Profile (DP-1 core v1.2.0 `profile.md`, profileVersion 0.2.0): signing a profile, and
+ * Core Profile (DP-1 core v1.2.0 `profile.md`, profileVersion 0.1.0): signing a profile, and
  * the acceptance rules a consumer applies to one it fetched for a referring Entity (§4.2–§4.4).
  *
  * Fetching `Entity.ref`, caching, and applying an accepted profile over the inline Entity

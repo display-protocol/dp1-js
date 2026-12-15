@@ -559,7 +559,7 @@ export interface Channel {
   signature?: string;
 }
 
-// Profile document (core v1.2.0 profile.md, profileVersion 0.2.0)
+// Profile document (core v1.2.0 profile.md, profileVersion 0.1.0)
 
 /** `signatures[].role` values a Profile allows. Descriptive only: not covered by the signature. */
 export type ProfileSignatureRole = 'subject' | 'publisher' | 'institution' | 'agent' | 'feed';
