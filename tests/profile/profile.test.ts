@@ -88,7 +88,7 @@ test('every dp1 example profile validates', () => {
 
 test('every dp1 rejected profile is refused, even as an unsigned draft where it is not about signatures', () => {
   const docs = jsonFiles(join(fixtures, 'profiles/rejected'));
-  assert.equal(docs.length, 6);
+  assert.equal(docs.length, 7);
   for (const { name, doc } of docs) {
     assert.throws(() => ValidateProfile(doc), isValidationError, name);
     if (name !== 'missing-signatures.json')
@@ -109,7 +109,7 @@ test('dp1 playlist item examples: Entity.ref with a UUID id passes, ref without 
   );
   assert.doesNotThrow(() => ValidatePlaylistItemWithPlaylistsExtension(ok));
   const rejected = jsonFiles(join(fixtures, 'playlists/items/rejected'));
-  assert.equal(rejected.length, 2);
+  assert.equal(rejected.length, 5);
   for (const { name, doc } of rejected)
     assert.throws(() => ValidatePlaylistItemWithPlaylistsExtension(doc), isValidationError, name);
 });
