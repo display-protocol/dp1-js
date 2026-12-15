@@ -18,7 +18,7 @@ Implements the **identity change** to Profiles and `Entity.ref` (spec branch
   (`entity.key` equals it), in one named branch to be dropped later.
 - `Entity.ref` requires a UUID `id` instead of `key`; `ProfileBuilder` / `ValidateProfileSubject`
   require `entity.id` (UUID) and make `key` optional; `ProfileVersion` is `0.2.0`;
-  `RefManifestBuilder` defaults `refVersion` to `1.5.0` when an entity carries `ref`.
+  `RefManifestBuilder` defaults `refVersion` to `1.5.0` when an entity carries `ref` or `slug`.
 
 ### Added
 

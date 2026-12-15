@@ -257,7 +257,7 @@ test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enf
   assert.equal(nestedOk.publisher?.links?.[0]?.authors?.[0]?.ref, 'https://w.example/p.json');
 });
 
-test('RefManifestBuilder defaults refVersion to 1.5.0 when an artist, or a link author, carries ref', () => {
+test('RefManifestBuilder defaults refVersion to 1.5.0 when an artist, or a link author, carries ref or slug', () => {
   const withRef = new RefManifestBuilder()
     .metadata(
       new MetadataBuilder()
@@ -279,6 +279,38 @@ test('RefManifestBuilder defaults refVersion to 1.5.0 when an artist, or a link 
     )
     .build();
   assert.equal(viaAuthor.refVersion, '1.5.0');
+
+  const withSlug = new RefManifestBuilder()
+    .metadata(
+      new MetadataBuilder()
+        .title('T')
+        .addArtist(new EntityBuilder().name('Alice').slug('alice-example'))
+    )
+    .build();
+  assert.equal(withSlug.refVersion, '1.5.0');
+
+  const slugViaAuthor = new RefManifestBuilder()
+    .metadata(
+      new MetadataBuilder().title('T').addArtist(
+        new EntityBuilder().name('A').addLink({
+          type: 'article',
+          url: 'https://news.example/a',
+          authors: [{ name: 'W', slug: 'w-example' }],
+        })
+      )
+    )
+    .build();
+  assert.equal(slugViaAuthor.refVersion, '1.5.0');
+
+  const explicit = new RefManifestBuilder()
+    .refVersion('1.2.0')
+    .metadata(
+      new MetadataBuilder()
+        .title('T')
+        .addArtist(new EntityBuilder().name('Alice').slug('alice-example'))
+    )
+    .build();
+  assert.equal(explicit.refVersion, '1.2.0');
 
   const withoutRef = new RefManifestBuilder()
     .metadata(
