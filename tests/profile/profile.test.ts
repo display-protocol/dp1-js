@@ -21,6 +21,7 @@ import {
   ProfileBuilder,
   ProfileVersion,
   SameDID,
+  NormalizeID,
   SignProfile,
   ValidateChannel,
   ValidateEntity,
@@ -59,18 +60,17 @@ const subjectSigner = NewEd25519Signer(ed25519Key(1));
 const publisherSigner = NewEd25519Signer(ed25519Key(2));
 const subjectKid = subjectSigner.sign(Buffer.alloc(32))[0];
 const publisherKid = publisherSigner.sign(Buffer.alloc(32))[0];
+const aliceId = '3b1f0a52-6f0e-4a56-9d3c-0d3d6d3a1c11';
+const otherId = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const ts = '2026-12-10T00:00:00Z';
 const now = new Date('2026-12-11T00:00:00Z');
 
-function unsignedProfile(key = subjectKid): Profile {
+function unsignedProfile(key: string | null = subjectKid, id = aliceId): Profile {
+  const entity = new EntityBuilder().name('Alice Example').id(id).slug('alice-example');
+  if (key !== null) entity.key(key);
   return new ProfileBuilder()
     .updated('2026-12-10T00:00:00Z')
-    .entity(
-      new EntityBuilder()
-        .name('Alice Example')
-        .key(key)
-        .addBiography({ text: 'One paragraph.', source: 'Alice Example' })
-    )
+    .entity(entity.addBiography({ text: 'One paragraph.', source: 'Alice Example' }))
     .build();
 }
 
@@ -103,7 +103,7 @@ test('every dp1 rejected profile is refused, even as an unsigned draft where it 
   assert.doesNotThrow(() => ValidateProfile(missing, { requireSignatures: false }));
 });
 
-test('dp1 playlist item examples: Entity.ref with key passes, ref without key or not a string fails', () => {
+test('dp1 playlist item examples: Entity.ref with a UUID id passes, ref without id or not a string fails', () => {
   const ok = JSON.parse(
     readFileSync(join(fixtures, 'playlists/items/item-with-entity-ref.json'), 'utf8')
   );
@@ -117,42 +117,66 @@ test('dp1 playlist item examples: Entity.ref with key passes, ref without key or
 test('the fixtures exercise only the schema: their placeholder signatures confer nothing', () => {
   const doc = JSON.parse(readFileSync(join(fixtures, 'profiles/self-signed-profile.json'), 'utf8'));
   assert.deepEqual(VerifiedProfileSigners(doc), []);
-  const res = AcceptProfile(doc, { entryKey: doc.entity.key, now });
+  const res = AcceptProfile(doc, { entryId: doc.entity.id, now });
   assert.equal(res.accepted, false);
   assert.equal(!res.accepted && res.reason, 'no-verified-signature');
 });
 
 // --- Entity.ref ---
 
-test('EntityBuilder.ref requires key and a URI', () => {
-  const e = new EntityBuilder()
-    .name('Alice')
-    .key(subjectKid)
-    .ref('https://a.example/p.json')
-    .build();
+test('EntityBuilder.ref requires a UUID id and a URI', () => {
+  const e = new EntityBuilder().name('Alice').id(aliceId).ref('https://a.example/p.json').build();
   assert.equal(e.ref, 'https://a.example/p.json');
   assert.throws(
     () => new EntityBuilder().name('Alice').ref('https://a.example/p.json').build(),
     isValidationError
   );
   assert.throws(
-    () => new EntityBuilder().name('Alice').key(subjectKid).ref('not a uri').build(),
+    () => new EntityBuilder().name('Alice').id(aliceId).ref('not a uri').build(),
     isValidationError
   );
+  // A key alone no longer carries ref, and a non-UUID id is an opaque label that cannot.
+  assert.throws(
+    () => new EntityBuilder().name('Alice').key(subjectKid).ref('https://a.example/p.json').build(),
+    isValidationError
+  );
+  assert.throws(
+    () =>
+      new EntityBuilder().name('Alice').id('casey-reas').ref('https://a.example/p.json').build(),
+    isValidationError
+  );
+  assert.throws(
+    () =>
+      new EntityBuilder()
+        .name('Alice')
+        .id(aliceId.toUpperCase())
+        .ref('https://a.example/p.json')
+        .build(),
+    isValidationError
+  );
+  // A non-UUID id stays valid without ref, as before.
+  assert.doesNotThrow(() => new EntityBuilder().name('Alice').id('casey-reas').build());
+  assert.equal(new EntityBuilder().name('Alice').slug('alice-1').build().slug, 'alice-1');
+  for (const bad of ['', 'Alice', 'a--b', '-a', 'a-', 'a'.repeat(101)])
+    assert.throws(() => new EntityBuilder().name('Alice').slug(bad).build(), isValidationError);
   assert.equal(new EntityBuilder().name('Alice').build().ref, undefined);
 });
 
 test('note authors (playlists extension) carry the same ref rule', () => {
   assert.doesNotThrow(() =>
-    ValidateNote({ text: 'x', author: { name: 'A', key: subjectKid, ref: 'ipfs://bafy/p.json' } })
+    ValidateNote({ text: 'x', author: { name: 'A', id: aliceId, ref: 'ipfs://bafy/p.json' } })
   );
   assert.throws(
-    () => ValidateNote({ text: 'x', author: { name: 'A', ref: 'ipfs://bafy/p.json' } }),
+    () =>
+      ValidateNote({
+        text: 'x',
+        author: { name: 'A', key: subjectKid, ref: 'ipfs://bafy/p.json' },
+      }),
     isValidationError
   );
 });
 
-test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enforces key beside it', () => {
+test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enforces id beside it', () => {
   const channel = {
     id: '9f0e4b1c-2d3a-4e5f-8a7b-6c5d4e3f2a1b',
     slug: 'c',
@@ -190,24 +214,24 @@ test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enf
     .slug('c')
     .title('C')
     .addPlaylist('https://feed.example/p/1')
-    .publisher({ name: 'P', key: publisherKid, ref: 'https://p.example/p.json' })
+    .publisher({ name: 'P', id: otherId, ref: 'https://p.example/p.json' })
     .build();
   assert.equal(ok.publisher?.ref, 'https://p.example/p.json');
 
   // An entity nested in links[].authors is checked even when its parent carries no ref.
-  const linkWithAuthor = (author: { name: string; key?: string; ref: string }) => ({
+  const linkWithAuthor = (author: { name: string; id?: string; ref: string }) => ({
     type: 'article',
     url: 'https://example.com/article',
     authors: [author],
   });
-  const keyless = linkWithAuthor({ name: 'W', ref: 'https://w.example/p.json' });
+  const idless = linkWithAuthor({ name: 'W', ref: 'https://w.example/p.json' });
   assert.throws(
     () =>
       new ChannelBuilder()
         .slug('c')
         .title('C')
         .addPlaylist('https://feed.example/p/1')
-        .publisher({ name: 'P', links: [keyless] } as never)
+        .publisher({ name: 'P', links: [idless] } as never)
         .build(),
     isValidationError
   );
@@ -217,7 +241,7 @@ test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enf
         .slug('c')
         .title('C')
         .addPlaylist('https://feed.example/p/1')
-        .addCurator({ name: 'A', links: [keyless] } as never)
+        .addCurator({ name: 'A', links: [idless] } as never)
         .build(),
     isValidationError
   );
@@ -227,21 +251,21 @@ test('channels: the schema leaves ref unchecked (v1.1.0 Entity), the builder enf
     .addPlaylist('https://feed.example/p/1')
     .publisher({
       name: 'P',
-      links: [linkWithAuthor({ name: 'W', key: publisherKid, ref: 'https://w.example/p.json' })],
+      links: [linkWithAuthor({ name: 'W', id: otherId, ref: 'https://w.example/p.json' })],
     } as never)
     .build();
   assert.equal(nestedOk.publisher?.links?.[0]?.authors?.[0]?.ref, 'https://w.example/p.json');
 });
 
-test('RefManifestBuilder defaults refVersion to 1.4.0 when an artist, or a link author, carries ref', () => {
+test('RefManifestBuilder defaults refVersion to 1.5.0 when an artist, or a link author, carries ref', () => {
   const withRef = new RefManifestBuilder()
     .metadata(
       new MetadataBuilder()
         .title('T')
-        .addArtist(new EntityBuilder().name('A').key(subjectKid).ref('https://a.example/p.json'))
+        .addArtist(new EntityBuilder().name('A').id(aliceId).ref('https://a.example/p.json'))
     )
     .build();
-  assert.equal(withRef.refVersion, '1.4.0');
+  assert.equal(withRef.refVersion, '1.5.0');
 
   const viaAuthor = new RefManifestBuilder()
     .metadata(
@@ -249,12 +273,12 @@ test('RefManifestBuilder defaults refVersion to 1.4.0 when an artist, or a link 
         new EntityBuilder().name('A').addLink({
           type: 'article',
           url: 'https://news.example/a',
-          authors: [{ name: 'W', key: publisherKid, ref: 'https://w.example/p.json' }],
+          authors: [{ name: 'W', id: otherId, ref: 'https://w.example/p.json' }],
         })
       )
     )
     .build();
-  assert.equal(viaAuthor.refVersion, '1.4.0');
+  assert.equal(viaAuthor.refVersion, '1.5.0');
 
   const withoutRef = new RefManifestBuilder()
     .metadata(
@@ -269,39 +293,59 @@ test('RefManifestBuilder defaults refVersion to 1.4.0 when an artist, or a link 
 test('ProfileBuilder emits the unsigned draft with the current profileVersion', () => {
   const p = unsignedProfile();
   assert.equal(p.profileVersion, ProfileVersion);
+  assert.equal(p.entity.id, aliceId);
   assert.equal(p.entity.key, subjectKid);
+  assert.equal(p.profileVersion, '0.2.0');
   assert.equal(p.signatures, undefined);
-  assert.ok(
-    Date.parse(new ProfileBuilder().entity({ name: 'A', key: subjectKid }).build().updated)
-  );
+  assert.ok(Date.parse(new ProfileBuilder().entity({ name: 'A', id: aliceId }).build().updated));
 });
 
-test('ProfileBuilder refuses an entity without key, with role, or with ref', () => {
-  assert.throws(() => new ProfileBuilder().entity({ name: 'A' }).build(), isValidationError);
+test('ProfileBuilder refuses an entity without a UUID id, with role, or with ref', () => {
   assert.throws(
-    () => new ProfileBuilder().entity({ name: 'A', key: subjectKid, role: 'artist' }).build(),
+    () => new ProfileBuilder().entity({ name: 'A' } as never).build(),
+    isValidationError
+  );
+  assert.throws(
+    () => new ProfileBuilder().entity({ name: 'A', key: subjectKid } as never).build(),
+    isValidationError
+  );
+  assert.throws(
+    () => new ProfileBuilder().entity({ name: 'A', id: 'not-a-uuid' }).build(),
+    isValidationError
+  );
+  assert.throws(
+    () => new ProfileBuilder().entity({ name: 'A', id: aliceId, role: 'artist' }).build(),
     isValidationError
   );
   assert.throws(
     () =>
       new ProfileBuilder()
-        .entity({ name: 'A', key: subjectKid, ref: 'https://a.example/p.json' })
+        .entity({ name: 'A', id: aliceId, ref: 'https://a.example/p.json' } as never)
         .build(),
     isValidationError
   );
   assert.throws(() => ValidateProfileSubject({ name: 'A' }), isValidationError);
-  assert.doesNotThrow(() => ValidateProfileSubject({ name: 'A', key: subjectKid }));
+  assert.throws(() => ValidateProfileSubject({ name: 'A', key: subjectKid }), isValidationError);
+  // key is optional, and slug is checked by the Entity pattern.
+  assert.doesNotThrow(() => ValidateProfileSubject({ name: 'A', id: aliceId }));
+  assert.doesNotThrow(() =>
+    ValidateProfileSubject({ name: 'A', id: aliceId, key: subjectKid, slug: 'a-1' })
+  );
+  assert.throws(
+    () => ValidateProfileSubject({ name: 'A', id: aliceId, slug: 'A' }),
+    isValidationError
+  );
   // The plain Entity validator still allows role on a referring entry.
   assert.doesNotThrow(() => ValidateEntity({ name: 'A', role: 'artist' }));
 });
 
 test('ParseAndValidateProfile returns the signed profile and codes a schema failure', () => {
   const doc = readFileSync(join(fixtures, 'profiles/self-signed-profile.json'), 'utf8');
-  assert.equal(ParseAndValidateProfile(doc).profileVersion, '0.1.0');
+  assert.equal(ParseAndValidateProfile(doc).profileVersion, '0.2.0');
   assert.equal(SchemaHooks.ProfileSchemaValidate, ValidateProfile);
-  const missingKey = readFileSync(join(fixtures, 'profiles/rejected/entity-missing-key.json'));
+  const missingId = readFileSync(join(fixtures, 'profiles/rejected/entity-missing-id.json'));
   assert.throws(
-    () => ParseAndValidateProfile(missingKey),
+    () => ParseAndValidateProfile(missingId),
     (err: unknown) => (err as { code?: string }).code === ErrorCode.ProfileInvalid
   );
 });
@@ -316,11 +360,11 @@ test('profile payload hash and ed25519 signature are byte-stable', () => {
   // Regression pins: the JCS bytes of this exact profile, and the deterministic signature.
   assert.equal(
     sig.payload_hash,
-    'sha256:98961b61868e5a7c1f955b59107fcc54cce8b6d1dea72b30f4d00b1c539bed2d'
+    'sha256:10da37e38d074b8cae9f3544c0ed9f27df8e1847dcd327dc6890815c1988b080'
   );
   assert.equal(
     sig.sig,
-    'x2S1UHeZyU5rrEW-nj3SVKFY9oJJ03u3EIX7XoBSS4itT_ImyC0HGCddNC4BcUYecnzY4C7CGdNBAqhP3eKsBg'
+    'bHx4XXpuqYP3fLFn8yPqQK3tCQqdoiXZDolJWDcAVQuzA4A71B_Ui4p1htvITezSb2hqSOD6i2PcvZ4DzZqjCQ'
   );
   // Signatures already present are outside the signed bytes.
   const signed = withSignatures(p, sig);
@@ -338,11 +382,15 @@ test('SignProfile refuses profile-foreign roles and a "subject" signature from a
 
 // --- Acceptance (profile.md §4.2–§4.4) ---
 
-test('a profile signed by its subject is accepted for an entry with that key', () => {
+test('a profile signed by its subject is accepted for an entry declaring that key', () => {
   const p = unsignedProfile();
   const signed = withSignatures(p, SignProfile(p, subjectSigner, 'subject', ts));
   assert.doesNotThrow(() => ValidateProfile(signed));
-  const res = AcceptProfile(JSON.stringify(signed), { entryKey: subjectKid, now });
+  const res = AcceptProfile(JSON.stringify(signed), {
+    entryId: aliceId,
+    entryKey: subjectKid,
+    now,
+  });
   assert.equal(res.accepted, true);
   assert.ok(res.accepted);
   assert.equal(res.trust, 'subject');
@@ -353,11 +401,12 @@ test('a profile signed by its subject is accepted for an entry with that key', (
 test('a publisher signature counts only when the consumer trusts that publisher', () => {
   const p = unsignedProfile();
   const signed = withSignatures(p, SignProfile(p, publisherSigner, 'publisher', ts));
-  const untrusted = AcceptProfile(signed, { entryKey: subjectKid, now });
+  const untrusted = AcceptProfile(signed, { entryId: aliceId, entryKey: subjectKid, now });
   assert.equal(!untrusted.accepted && untrusted.reason, 'no-counted-signer');
   assert.deepEqual(untrusted.verifiedSigners, [publisherKid]);
 
   const trusted = AcceptProfile(signed, {
+    entryId: aliceId,
     entryKey: subjectKid,
     trustedPublishers: [publisherKid],
     now,
@@ -371,7 +420,7 @@ test('the role a signature claims grants nothing: trust goes by kid', () => {
   const p = unsignedProfile();
   // A publisher signature labelled "publisher" by the subject's own key is still the subject's.
   const signed = withSignatures(p, SignProfile(p, subjectSigner, 'publisher', ts));
-  const res = AcceptProfile(signed, { entryKey: subjectKid, now });
+  const res = AcceptProfile(signed, { entryId: aliceId, entryKey: subjectKid, now });
   assert.ok(res.accepted);
   assert.equal(res.trust, 'subject');
 });
@@ -384,6 +433,7 @@ test('the subject is preferred over a trusted publisher when both signed', () =>
     SignProfile(p, subjectSigner, 'subject', ts)
   );
   const res = AcceptProfile(signed, {
+    entryId: aliceId,
     entryKey: subjectKid,
     trustedPublishers: [publisherKid],
     now,
@@ -393,15 +443,98 @@ test('the subject is preferred over a trusted publisher when both signed', () =>
   assert.deepEqual(res.verifiedSigners, [publisherKid, subjectKid]);
 });
 
-test('a profile about another subject is refused, whoever signed it', () => {
-  const p = unsignedProfile(publisherKid);
+test('a profile about another id is refused, whoever signed it', () => {
+  const p = unsignedProfile(publisherKid, otherId);
   const signed = withSignatures(p, SignProfile(p, publisherSigner, 'subject', ts));
   const res = AcceptProfile(signed, {
+    entryId: aliceId,
     entryKey: subjectKid,
     trustedPublishers: [publisherKid],
     now,
   });
   assert.equal(!res.accepted && res.reason, 'subject-mismatch');
+});
+
+test('id compares as a lowercased UUID; slug and name are never compared', () => {
+  const p = unsignedProfile();
+  const signed = withSignatures(p, SignProfile(p, subjectSigner, 'subject', ts));
+  assert.ok(
+    AcceptProfile(signed, { entryId: aliceId.toUpperCase(), entryKey: subjectKid, now }).accepted
+  );
+  assert.equal(NormalizeID('NOT-A-UUID'), undefined);
+  assert.equal(NormalizeID(aliceId.toUpperCase()), aliceId);
+  const slugOnly = { ...p, entity: { ...p.entity, id: otherId } };
+  const signedOther = withSignatures(slugOnly, SignProfile(slugOnly, subjectSigner, 'subject', ts));
+  const res = AcceptProfile(signedOther, { entryId: aliceId, entryKey: subjectKid, now });
+  assert.equal(!res.accepted && res.reason, 'subject-mismatch');
+});
+
+test('an entry with no key accepts only a trusted publisher, with or without entity.key', () => {
+  for (const key of [null, subjectKid]) {
+    const p = unsignedProfile(key);
+    const bySubject = withSignatures(p, SignProfile(p, publisherSigner, 'publisher', ts));
+    const none = AcceptProfile(bySubject, { entryId: aliceId, now });
+    assert.equal(!none.accepted && none.reason, 'no-counted-signer');
+    const ok = AcceptProfile(bySubject, {
+      entryId: aliceId,
+      trustedPublishers: [publisherKid],
+      now,
+    });
+    assert.ok(ok.accepted);
+    assert.equal(ok.trust, 'publisher');
+  }
+});
+
+test('a trusted publisher still counts when the entry declares a key that did not sign', () => {
+  const p = unsignedProfile(null);
+  const signed = withSignatures(p, SignProfile(p, publisherSigner, 'publisher', ts));
+  const res = AcceptProfile(signed, {
+    entryId: aliceId,
+    entryKey: subjectKid,
+    trustedPublishers: [publisherKid],
+    now,
+  });
+  assert.ok(res.accepted);
+  assert.equal(res.trust, 'publisher');
+});
+
+test('a self-signed profile by a key the entry does not declare is not counted', () => {
+  const impostor = NewEd25519Signer(ed25519Key(9));
+  const p = unsignedProfile(impostor.sign(Buffer.alloc(32))[0]);
+  const signed = withSignatures(p, SignProfile(p, impostor, 'subject', ts));
+  const res = AcceptProfile(signed, { entryId: aliceId, entryKey: subjectKid, now });
+  assert.equal(!res.accepted && res.reason, 'no-counted-signer');
+});
+
+test('SignProfile: a subject signature needs entity.key; a keyless profile is publisher-signed', () => {
+  const p = unsignedProfile(null);
+  assert.throws(() => SignProfile(p, subjectSigner, 'subject', ts), /entity\.key/);
+  assert.doesNotThrow(() => SignProfile(p, publisherSigner, 'publisher', ts));
+});
+
+// LEGACY rule: an entry with ref + key and no id is judged by the v1.2.0 conditions.
+test('legacy: an entry with key and no id is accepted when entity.key equals it', () => {
+  const p = unsignedProfile();
+  const signed = withSignatures(p, SignProfile(p, subjectSigner, 'subject', ts));
+  const res = AcceptProfile(signed, { entryKey: subjectKid, now });
+  assert.ok(res.accepted);
+  assert.equal(res.trust, 'subject');
+  const other = AcceptProfile(signed, { entryKey: publisherKid, now });
+  assert.equal(!other.accepted && other.reason, 'subject-mismatch');
+  // A keyless profile cannot satisfy the legacy condition.
+  const keyless = unsignedProfile(null);
+  const keylessSigned = withSignatures(
+    keyless,
+    SignProfile(keyless, publisherSigner, 'publisher', ts)
+  );
+  const none = AcceptProfile(keylessSigned, {
+    entryKey: subjectKid,
+    trustedPublishers: [publisherKid],
+    now,
+  });
+  assert.equal(!none.accepted && none.reason, 'subject-mismatch');
+  // An opaque (non-UUID) id does not count as an id: the legacy branch applies.
+  assert.ok(AcceptProfile(signed, { entryId: 'casey-reas', entryKey: subjectKid, now }).accepted);
 });
 
 test('a signature that does not verify is ignored, not fatal', () => {
@@ -411,10 +544,10 @@ test('a signature that does not verify is ignored, not fatal', () => {
   const unknownAlg = { ...good, alg: 'ecdsa-p256' as const };
   const signed = withSignatures(p, forged, unknownAlg, good);
   assert.deepEqual(VerifiedProfileSigners(signed), [subjectKid]);
-  assert.ok(AcceptProfile(signed, { entryKey: subjectKid, now }).accepted);
+  assert.ok(AcceptProfile(signed, { entryId: aliceId, entryKey: subjectKid, now }).accepted);
 
   const onlyForged = withSignatures(p, forged);
-  const res = AcceptProfile(onlyForged, { entryKey: subjectKid, now });
+  const res = AcceptProfile(onlyForged, { entryId: aliceId, entryKey: subjectKid, now });
   assert.equal(!res.accepted && res.reason, 'no-verified-signature');
 });
 
@@ -422,22 +555,22 @@ test('editing a signed profile breaks its signature', () => {
   const p = unsignedProfile();
   const signed = withSignatures(p, SignProfile(p, subjectSigner, 'subject', ts));
   const edited = { ...signed, entity: { ...signed.entity, name: 'Mallory' } };
-  const res = AcceptProfile(edited, { entryKey: subjectKid, now });
+  const res = AcceptProfile(edited, { entryId: aliceId, entryKey: subjectKid, now });
   assert.equal(!res.accepted && res.reason, 'no-verified-signature');
 });
 
-test('an entry without key never accepts a profile', () => {
+test('an entry without a UUID id (and no legacy key) never accepts a profile', () => {
   const p = unsignedProfile();
   const signed = withSignatures(p, SignProfile(p, subjectSigner, 'subject', ts));
-  for (const entryKey of [undefined, '']) {
-    const res = AcceptProfile(signed, { entryKey, now });
-    assert.equal(!res.accepted && res.reason, 'entry-has-no-key');
+  for (const entryId of [undefined, '', 'casey-reas']) {
+    const res = AcceptProfile(signed, { entryId, now });
+    assert.equal(!res.accepted && res.reason, 'entry-has-no-id');
   }
 });
 
 test('an invalid profile is refused as a result, not an exception', () => {
-  for (const bad of ['{not json', JSON.stringify({ profileVersion: '0.1.0' })]) {
-    const res = AcceptProfile(bad, { entryKey: subjectKid, now });
+  for (const bad of ['{not json', JSON.stringify({ profileVersion: '0.2.0' })]) {
+    const res = AcceptProfile(bad, { entryId: aliceId, entryKey: subjectKid, now });
     assert.equal(!res.accepted && res.reason, 'schema');
   }
 });
@@ -445,11 +578,11 @@ test('an invalid profile is refused as a result, not an exception', () => {
 test('a profile dated more than five minutes ahead is refused', () => {
   const p = { ...unsignedProfile(), updated: '2026-12-11T00:06:00Z' };
   const signed = withSignatures(p, SignProfile(p, subjectSigner, 'subject', ts));
-  const res = AcceptProfile(signed, { entryKey: subjectKid, now });
+  const res = AcceptProfile(signed, { entryId: aliceId, entryKey: subjectKid, now });
   assert.equal(!res.accepted && res.reason, 'updated-in-future');
   const within = { ...unsignedProfile(), updated: '2026-12-11T00:04:00Z' };
   const signedWithin = withSignatures(within, SignProfile(within, subjectSigner, 'subject', ts));
-  assert.ok(AcceptProfile(signedWithin, { entryKey: subjectKid, now }).accepted);
+  assert.ok(AcceptProfile(signedWithin, { entryId: aliceId, entryKey: subjectKid, now }).accepted);
 });
 
 test('eip191: a wallet subject signs as did:pkh, and the entry key matches whatever its address case', () => {
@@ -459,7 +592,7 @@ test('eip191: a wallet subject signs as did:pkh, and the entry key matches whate
   const p = unsignedProfile(kid);
   const signed = withSignatures(p, SignProfile(p, wallet, 'subject', ts));
   const lower = `did:pkh:eip155:1:${kid.split(':')[4].toLowerCase()}`;
-  const res = AcceptProfile(signed, { entryKey: lower, now });
+  const res = AcceptProfile(signed, { entryId: aliceId, entryKey: lower, now });
   assert.ok(res.accepted);
   assert.equal(res.trust, 'subject');
   assert.equal(kid, EthereumAddressToDIDPKH(kid.split(':')[4], 1));

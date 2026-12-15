@@ -174,7 +174,13 @@ export type {
   ProfileSignatureRole,
   ProfileSubject,
 } from './build/index.js';
-export { SameDID, SignProfile, VerifiedProfileSigners, AcceptProfile } from './profile/index.js';
+export {
+  SameDID,
+  NormalizeID,
+  SignProfile,
+  VerifiedProfileSigners,
+  AcceptProfile,
+} from './profile/index.js';
 export type {
   ProfileTrust,
   ProfileRejection,
