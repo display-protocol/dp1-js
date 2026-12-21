@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+- Docs: `entity.key` on a Profile is the person's key whichever party signs it
+  ([display-protocol/dp1#74](https://github.com/display-protocol/dp1/pull/74)). No behaviour change.
+
 ## 2.11.0 — 2026-12-15
 
 Implements the **identity change** to Profiles and `Entity.ref` (spec branch

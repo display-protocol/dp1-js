@@ -530,6 +530,23 @@ test('a trusted publisher still counts when the entry declares a key that did no
   assert.equal(res.trust, 'publisher');
 });
 
+test('a publisher-signed profile that carries entity.key is accepted as publisher', () => {
+  const p = unsignedProfile(subjectKid);
+  const signed = withSignatures(p, SignProfile(p, publisherSigner, 'publisher', ts));
+  for (const entryKey of [subjectKid, undefined]) {
+    const res = AcceptProfile(signed, {
+      entryId: aliceId,
+      ...(entryKey === undefined ? {} : { entryKey }),
+      trustedPublishers: [publisherKid],
+      now,
+    });
+    assert.ok(res.accepted);
+    assert.equal(res.trust, 'publisher');
+    assert.equal(res.signer, publisherKid);
+    assert.equal(res.profile.entity.key, subjectKid);
+  }
+});
+
 test('a self-signed profile by a key the entry does not declare is not counted', () => {
   const impostor = NewEd25519Signer(ed25519Key(9));
   const p = unsignedProfile(impostor.sign(Buffer.alloc(32))[0]);

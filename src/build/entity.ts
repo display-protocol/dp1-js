@@ -19,7 +19,8 @@ export class EntityBuilder {
 
   /**
    * A DID: the key whose signature on a Profile of this `id` counts as the subject's own.
-   * Optional; absent when the subject does not sign their own Profile.
+   * Optional. A Profile carries it whichever party signs the Profile; it is never used to
+   * verify a signature.
    */
   key(value: string) {
     this.entity.key = value;
