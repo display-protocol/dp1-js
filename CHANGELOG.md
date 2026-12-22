@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+Follows display-protocol/dp1 `b0ea9c1` ([dp1#66](https://github.com/display-protocol/dp1/pull/66)).
+
+### Added
+
+- `Entity.alias`, the name a person or organization goes by (`name` is the full name):
+  `EntityBuilder.alias()` and the type. `RefManifestBuilder` defaults `refVersion` to `1.5.0` when
+  an artist carries it.
+- Playlist item `renditions[]` (Playlists extension §3.9), other encodings of the same work:
+  `Rendition` type, `PlaylistItemBuilder.renditions()` / `.addRendition()`.
+
+### Changed
+
+- **Stricter validation**, as the spec now says: an `alias` that is not a non-empty string
+  (artists, curators, publishers, note authors) and a `renditions` member of any other shape than a
+  non-empty array of `{ uri, mediaType }` are refused. Both were previously unchecked. A playlist
+  or item with `renditions` is validated with the playlists extension.
+
 - Docs: `entity.key` on a Profile is the person's key whichever party signs it
   ([display-protocol/dp1#74](https://github.com/display-protocol/dp1/pull/74)). No behaviour change.
 

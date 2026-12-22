@@ -92,9 +92,10 @@ export class ChannelBuilder {
     // The channels extension still takes Entity from the frozen v1.1.0 Ref Manifest, which does
     // not declare `ref`, so the channel schema accepts one unchecked (channel.md §3.3). A producer
     // MUST still write `id` (a UUID) beside it (core profile.md §4.1): check every curator and the
-    // publisher against the current core Entity, which also walks `links[].authors`. Core Entity
-    // differs from v1.1.0 only by `ref` + `dependentSchemas { ref: { id: UUID } }`, so this refuses
-    // nothing the channel schema accepts except a `ref` without a UUID `id` (or not a string).
+    // publisher against the current core Entity, which also walks `links[].authors`. Beyond what the
+    // channel schema refuses, this refuses a `ref` without a UUID `id` (or not a string), and an
+    // empty or non-string `alias` on a linked author: the channel schema declares `alias` only on
+    // curators and the publisher themselves.
     for (const entity of [...(out.curators ?? []), ...(out.publisher ? [out.publisher] : [])]) {
       ValidateEntity(entity);
     }

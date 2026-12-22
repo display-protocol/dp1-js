@@ -21,7 +21,7 @@ const playlistFields = [
   'visibility',
   'satellites',
 ] as const;
-const playlistsItemFields = ['note', 'displayAt', 'inlineManifest'] as const;
+const playlistsItemFields = ['note', 'displayAt', 'inlineManifest', 'renditions'] as const;
 const contentRatingItemFields = ['contentRating', 'contentReasons'] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

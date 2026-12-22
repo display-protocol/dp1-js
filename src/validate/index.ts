@@ -178,7 +178,7 @@ export const PlaylistItem = (data: Buffer | string | unknown) =>
   validate(validators.playlistItem, data);
 export const parsePlaylistItem = PlaylistItem;
 /**
- * Core PlaylistItem + the playlists-extension overlay (note / displayAt / inlineManifest).
+ * Core PlaylistItem + the playlists-extension overlay (note / displayAt / inlineManifest / renditions).
  * Used by dynamicQuery.
  *
  * The overlay is a single `$defs/PlaylistItemExtension` shared with the playlist-level
