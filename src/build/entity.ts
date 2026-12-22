@@ -18,6 +18,15 @@ export class EntityBuilder {
   }
 
   /**
+   * Display name: the name the person or organization goes by, shown in place of `name`. Must be
+   * non-empty. A producer SHOULD publish a differing full `name` only with consent.
+   */
+  alias(value: string) {
+    this.entity.alias = value;
+    return this;
+  }
+
+  /**
    * A DID: the key whose signature on a Profile of this `id` counts as the subject's own.
    * Optional. A Profile carries it whichever party signs the Profile; it is never used to
    * verify a signature.
@@ -115,6 +124,7 @@ export class EntityBuilder {
     // serialising as `undefined` (which JCS would drop but the validator would still see).
     const out: Entity = {
       name: String(this.entity.name ?? ''),
+      ...(this.entity.alias === undefined ? {} : { alias: String(this.entity.alias) }),
       ...(this.entity.key === undefined ? {} : { key: String(this.entity.key) }),
       ...(this.entity.id === undefined ? {} : { id: String(this.entity.id) }),
       ...(this.entity.slug === undefined ? {} : { slug: String(this.entity.slug) }),

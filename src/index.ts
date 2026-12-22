@@ -153,6 +153,7 @@ export type {
   Link,
   LinkType,
   Satellite,
+  Rendition,
   Metadata,
   Medium,
   MediumType,

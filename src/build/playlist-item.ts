@@ -6,6 +6,7 @@ import type {
   PlaylistItem,
   ProvenanceBlock,
   RefManifest,
+  Rendition,
   ReproBlock,
 } from './types.js';
 import type { DisplayPrefsBuilder } from './display.js';
@@ -98,6 +99,21 @@ export class PlaylistItemBuilder {
   }
 
   /**
+   * Playlists extension §3.9: other encodings or deliveries of the same work, in order of
+   * preference. `source` stays the default.
+   */
+  renditions(values: Rendition[]) {
+    this.item.renditions = values.map(v => ({ ...v }));
+    return this;
+  }
+
+  addRendition(value: Rendition) {
+    if (!this.item.renditions) this.item.renditions = [];
+    this.item.renditions.push({ ...value });
+    return this;
+  }
+
+  /**
    * Content-rating extension overlay (draft, registry 1.0.7): a curatorial audience
    * label. Open vocabulary — `v0.1.0` defines only `'general'` and `'mature'`.
    */
@@ -136,6 +152,7 @@ export class PlaylistItemBuilder {
       ...(this.item.inlineManifest === undefined
         ? {}
         : { inlineManifest: this.item.inlineManifest }),
+      ...(this.item.renditions === undefined ? {} : { renditions: this.item.renditions }),
       ...(this.item.contentRating === undefined ? {} : { contentRating: this.item.contentRating }),
       ...(this.item.contentReasons === undefined
         ? {}
@@ -143,7 +160,10 @@ export class PlaylistItemBuilder {
     };
 
     const hasExt =
-      out.note !== undefined || out.displayAt !== undefined || out.inlineManifest !== undefined;
+      out.note !== undefined ||
+      out.displayAt !== undefined ||
+      out.inlineManifest !== undefined ||
+      out.renditions !== undefined;
     const hasContentRating = out.contentRating !== undefined || out.contentReasons !== undefined;
 
     if (hasExt && hasContentRating) {

@@ -135,6 +135,12 @@ export interface PlaylistItem {
    */
   inlineManifest?: RefManifest;
   /**
+   * Playlists extension overlay (§3.9): other encodings or deliveries of the same work, in the
+   * producer's order of preference (at least one when present). `source` stays required and is the
+   * default; using a rendition is optional.
+   */
+  renditions?: Rendition[];
+  /**
    * Content-rating extension overlay (draft, registry 1.0.7): a curatorial audience
    * label. The wire vocabulary is open — any string is a valid rating, `v0.1.0` defines
    * only `'general'` and `'mature'`, and an unrecognized value means unrated, the same
@@ -147,6 +153,14 @@ export interface PlaylistItem {
    * `contentRating`. Explanatory text, never a filtering taxonomy.
    */
   contentReasons?: string[];
+}
+
+/** Another encoding or delivery of the work an item's `source` presents (playlists §3.9). */
+export interface Rendition {
+  /** Absolute URI of the rendition. */
+  uri: string;
+  /** Media type of what `uri` serves (`type/subtype`, parameters allowed). */
+  mediaType: string;
 }
 
 export interface Defaults {
@@ -375,6 +389,9 @@ export type EntityRole = 'artist' | 'curator' | 'partner' | 'sponsor' | 'publish
  * Beyond `name`, the fields are a profile snapshot taken when the document was
  * authored; consumers MAY overlay fresher registry data keyed by `addresses` or `key`.
  *
+ * Display: show `alias` when present, else `name`, else `key`. `alias` is a label, not an
+ * identifier: never merge or tell apart entities by it.
+ *
  * Identity: only `addresses` may be used to recognize the same entity across producers.
  * `id` is producer-scoped (two producers label one entity with different ids), `key` is
  * a verifiable DID (informational only — never used to verify a signature), and `name`
@@ -387,11 +404,17 @@ export type EntityRole = 'artist' | 'curator' | 'partner' | 'sponsor' | 'publish
  */
 export interface Entity {
   /**
-   * Display name. MAY be empty: a wallet-based publisher can emit the signing identity
-   * with an empty name. Consumers MUST NOT reject a document for it; display SHOULD
-   * fall back to `key`.
+   * Full name; also what is displayed when `alias` is absent, so a producer that does not publish
+   * a full name writes the display name here. MAY be empty: a wallet-based publisher can emit the
+   * signing identity with an empty name. Consumers MUST NOT reject a document for it.
    */
   name: string;
+  /**
+   * Display name: the name the person or organization goes by. Non-empty when present. A producer
+   * SHOULD omit it when it would only repeat `name`, and SHOULD publish a differing full `name`
+   * only with the consent of the person named.
+   */
+  alias?: string;
   /** A DID: the key whose signature on a Profile of this `id` counts as the subject's own.
    * Signatures carry their own `kid`; this field is never used to verify them. */
   key?: string;

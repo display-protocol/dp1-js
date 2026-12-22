@@ -73,7 +73,7 @@ export class RefManifestBuilder {
 
     // An unset version follows the fields the document carries: artist profile fields exist
     // only from refVersion 1.1.0, and medium / permissions / imageRendering only from 1.2.0
-    // (spec §4.1), and Entity.ref / Entity.slug only from 1.5.0 (Ref Manifest §4.2, profile.md), so the
+    // (spec §4.1), and Entity.ref / Entity.slug / Entity.alias only from 1.5.0 (Ref Manifest §4.2, profile.md), so the
     // default follows suit — highest first, since a 1.2.0 feature implies
     // the 1.1.0 ones are also fine to carry. An explicit `.refVersion()` still wins; the SDK
     // validates shape only and does not police the pairing.
@@ -155,18 +155,19 @@ function has12Features(doc: Partial<RefManifest>): boolean {
   );
 }
 
-/** True when an Entity carries `ref` or `slug`, the refVersion 1.5.0 fields (Ref Manifest
- * §4.2, profile.md), on itself or on a `links[].authors` entry it holds. */
+/** True when an Entity carries `ref`, `slug` or `alias`, the refVersion 1.5.0 fields (Ref
+ * Manifest §4.2, profile.md), on itself or on a `links[].authors` entry it holds. */
 function hasEntity15Features(entity: Entity): boolean {
   return (
     entity.ref !== undefined ||
     entity.slug !== undefined ||
+    entity.alias !== undefined ||
     (entity.links ?? []).some(link => (link.authors ?? []).some(hasEntity15Features))
   );
 }
 
 /** True when the document carries a refVersion 1.5.0 field: an artist (or an author
- * credited on one of its links) with `ref` or `slug`. */
+ * credited on one of its links) with `ref`, `slug` or `alias`. */
 function has15Features(doc: Partial<RefManifest>): boolean {
   return (doc.metadata?.artists ?? []).some(hasEntity15Features);
 }

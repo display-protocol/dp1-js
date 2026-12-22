@@ -109,7 +109,7 @@ test('dp1 playlist item examples: Entity.ref with a UUID id passes, ref without 
   );
   assert.doesNotThrow(() => ValidatePlaylistItemWithPlaylistsExtension(ok));
   const rejected = jsonFiles(join(fixtures, 'playlists/items/rejected'));
-  assert.equal(rejected.length, 5);
+  assert.equal(rejected.length, 9);
   for (const { name, doc } of rejected)
     assert.throws(() => ValidatePlaylistItemWithPlaylistsExtension(doc), isValidationError, name);
 });
