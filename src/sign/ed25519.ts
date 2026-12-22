@@ -74,12 +74,12 @@ function hasPrefix(bytes: Uint8Array, prefix: Uint8Array) {
 
 function seedFromPkcs8(der: Uint8Array): Uint8Array | undefined {
   if (der.length !== pkcs8Header.length + 32 || !hasPrefix(der, pkcs8Header)) return undefined;
-  return der.slice(pkcs8Header.length);
+  return Uint8Array.from(der.subarray(pkcs8Header.length));
 }
 
 function publicKeyFromSpki(der: Uint8Array): Uint8Array | undefined {
   if (der.length !== spkiHeader.length + 32 || !hasPrefix(der, spkiHeader)) return undefined;
-  return der.slice(spkiHeader.length);
+  return Uint8Array.from(der.subarray(spkiHeader.length));
 }
 
 function isKeyObjectLike(value: unknown): value is KeyObjectLike {

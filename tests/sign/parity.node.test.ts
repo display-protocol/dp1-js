@@ -34,7 +34,7 @@ import {
   hexEncode,
   utf8Decode,
 } from '../../src/bytes.js';
-import { ed25519Sign, ed25519Verify } from '../../src/sign/ed25519.js';
+import { ed25519PublicKeyBytes, ed25519Sign, ed25519Verify } from '../../src/sign/ed25519.js';
 import { signingDigest } from '../../src/sign/payload.js';
 import { buildEdgeCases } from '../support/ed25519-edge-cases.js';
 import vectors from './ed25519-vectors.json';
@@ -260,4 +260,24 @@ test('the decoders agree with Buffer on arbitrary input', () => {
       noise.toString('hex').slice(0, -(i % 2) || undefined) + (i % 7 === 0 ? 'zz12' : '');
     assert.equal(hexEncode(hexDecode(hexish)), Buffer.from(hexish, 'hex').toString('hex'), hexish);
   }
+});
+
+test('a Buffer key is copied: clearing it afterwards changes neither the signer nor the key read', () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const pkcs8 = privateKey.export({ format: 'der', type: 'pkcs8' });
+  const spki = publicKey.export({ format: 'der', type: 'spki' });
+  const message = Buffer.from('hello');
+  const input = Buffer.from(pkcs8);
+  const signer = NewEd25519Signer(input);
+  const [kid, before] = signer.sign(message);
+  input.fill(0);
+  const [kidAfter, after] = signer.sign(message);
+  assert.equal(kidAfter, kid);
+  assert.deepEqual(after, before);
+  assert.ok(nodeVerify(null, message, publicKey, after));
+
+  const spkiInput = Buffer.from(spki);
+  const key = ed25519PublicKeyBytes(spkiInput);
+  spkiInput.fill(0);
+  assert.equal(Buffer.from(key).toString('hex'), spki.subarray(-32).toString('hex'));
 });
