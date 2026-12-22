@@ -1,0 +1,1136 @@
+[
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0100000000000000000000000000000000000000000000000000000000000000",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0100000000000000000000000000000000000000000000000000000000000000",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc050000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000080",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000080",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000080",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000080",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0100000000000000000000000000000000000000000000000000000000000080",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "0100000000000000000000000000000000000000000000000000000000000080",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true
+  },
+  {
+    "kind": "small-order key and R",
+    "publicKey": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "message": "f42b17cd1c08c4f69ec655584cb62963",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "28508fc9b3676ba079d0fd8b243185c817b1afc06ac62e098bef8eef5db8e44c",
+    "message": "f4",
+    "signature": "c336fe2aa1f6ad9990bff501abcb7bf158874e69125a1b85e51c337724a57f4ca40f6371e98007dad52b8b4ceae771cf7bc40ec6d4150f73aef74c2b1920ec04",
+    "valid": true
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "28508fc9b3676ba079d0fd8b243185c817b1afc06ac62e098bef8eef5db8e44c",
+    "message": "f4",
+    "signature": "c336fe2aa1f6ad9990bff501abcb7bf158874e69125a1b85e51c337724a57f4c91e358ce03e41932acc882efc8e150e47bc40ec6d4150f73aef74c2b1920ec14",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "28508fc9b3676ba079d0fd8b243185c817b1afc06ac62e098bef8eef5db8e44c",
+    "message": "f4",
+    "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa3c0f58665a419a145a5d8b188ace4cdaa88a6d62bd77f962377ca4ea0ba20a0b",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "fa7966173859b49f68ad669ca2dab551099b0c5846972311c951760d69fdd814",
+    "message": "f4",
+    "signature": "aa59d1bd1986b4ad8e4ee53dccffbc300da15d8e3b22f0c44bd9ced0894e219dd852fa698e6c7b7a704a64a8112c16b9e91af381df6f15b3f4d2bad002f2c800",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "fa7966173859b49f68ad669ca2dab551099b0c5846972311c951760d69fdd814",
+    "message": "f4",
+    "signature": "ab59d1bd1986b4ad8e4ee53dccffbc300da15d8e3b22f0c44bd9ced0894e219dd852fa698e6c7b7a704a64a8112c16b9e91af381df6f15b3f4d2bad002f2c800",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "0ff744d7ad8eba7d7e37ec444c77568cb5f443b6183f5114a0e351105f407989",
+    "message": "862b",
+    "signature": "6d4c7fc013df4db9109aba95bd5ca8ca50c1d87a6d70c1fbeae083b75993659050d0071dde1dac837aca389fb15d64d6634bf5174447952682d71f5fa8f84b04",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "0ff744d7ad8eba7d7e37ec444c77568cb5f443b6183f5114a0e351105f407989",
+    "message": "862b",
+    "signature": "6d4c7fc013df4db9109aba95bd5ca8ca50c1d87a6d70c1fbeae083b7599365903da4fd79f880bedb50673042905743eb634bf5174447952682d71f5fa8f84b14",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "0ff744d7ad8eba7d7e37ec444c77568cb5f443b6183f5114a0e351105f407989",
+    "message": "862b",
+    "signature": "0100000000000000000000000000000000000000000000000000000000000080795ff57758c7eb89f3b57187286aa6664e134a3c0d563375f91b439db3e95700",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "e6a5e4ab76300a73c9f7d5bbe6f4ee4c3199f24b123b928304ab2dcf8ac41da1",
+    "message": "862b",
+    "signature": "0003e56ed5b92320d624dada0f089e97b82d4d5e8e6ea4c9de14d3582b06ff66344054e91dddf414c620722c2c649370e8d8e990ae5351bab68cf6e0367ec60b",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "e6a5e4ab76300a73c9f7d5bbe6f4ee4c3199f24b123b928304ab2dcf8ac41da1",
+    "message": "862b",
+    "signature": "0001e56ed5b92320d624dada0f089e97b82d4d5e8e6ea4c9de14d3582b06ff66344054e91dddf414c620722c2c649370e8d8e990ae5351bab68cf6e0367ec60b",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "3b89325bdf00d3cfef8fc5cccf2c628ae0d541b626d6b98b47634d3c20bc64e3",
+    "message": "59d9e0",
+    "signature": "bafc7b94fafe98b2d425e991c5d425c1abe390f2ce19ba01823c69f9931d4cbf156fe18fac5f79c41b03d188f1de5c8c2f4be192ded13bb08dfd66a22cae4508",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "3b89325bdf00d3cfef8fc5cccf2c628ae0d541b626d6b98b47634d3c20bc64e3",
+    "message": "59d9e0",
+    "signature": "bafc7b94fafe98b2d425e991c5d425c1abe390f2ce19ba01823c69f9931d4cbf0243d7ecc6c28b1cf29fc82bd0d83ba12f4be192ded13bb08dfd66a22cae4518",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "3b89325bdf00d3cfef8fc5cccf2c628ae0d541b626d6b98b47634d3c20bc64e3",
+    "message": "59d9e0",
+    "signature": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc859dff3372191720c62dadb97f91ade4b442addc017813e4f7f6e1cd0a044fe504",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "b1ff065d75db5f4d659cc690a40337113837d8413310bdff14fcceaa54fb689b",
+    "message": "59d9e0",
+    "signature": "41fa7e718f2f43f6e3d4a08bf5f1b8549a17b25a0fa94b18ae242fbb9ac078c7c6d9cc433d36d996295fa61b52ce104a309cc029ffc39be56f6308218370790e",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "b1ff065d75db5f4d659cc690a40337113837d8413310bdff14fcceaa54fb689b",
+    "message": "59d9e0",
+    "signature": "41fa7a718f2f43f6e3d4a08bf5f1b8549a17b25a0fa94b18ae242fbb9ac078c7c6d9cc433d36d996295fa61b52ce104a309cc029ffc39be56f6308218370790e",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "8ff33b7a650804d18637acf802d6dfc0147c40d91e535357ac23490d7e667d4d",
+    "message": "3684aa2f",
+    "signature": "dd07fcfc611960ade8e8fdefd970b9dd29ff7329d2d98f0428c74f426a296bb3465c675a31b79e6e82efc3078730bca69928256c26e403b04cec47b76671f30f",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "8ff33b7a650804d18637acf802d6dfc0147c40d91e535357ac23490d7e667d4d",
+    "message": "3684aa2f",
+    "signature": "dd07fcfc611960ade8e8fdefd970b9dd29ff7329d2d98f0428c74f426a296bb333305db74b1ab1c6588cbbaa652a9bbb9928256c26e403b04cec47b76671f31f",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "8ff33b7a650804d18637acf802d6dfc0147c40d91e535357ac23490d7e667d4d",
+    "message": "3684aa2f",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fd791dbbe9192bd638db382c707e0387ea2898de801864b97599d98187b2ece01",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "866c58b12af7898fc6b0ce6ac025a64c8a77a9321cdfd8533295dee0eec2a807",
+    "message": "3684aa2f",
+    "signature": "f9839a82106e8f7f790bc5d61d58e9b8ec0fffbd4a5d2446c249d5002ee25cbe2c5260ab346e4b9e2bd60d1b858e9a413ce4c8558cae48e161f18633aa97d705",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "866c58b12af7898fc6b0ce6ac025a64c8a77a9321cdfd8533295dee0eec2a807",
+    "message": "3684aa2f",
+    "signature": "f9839a8a106e8f7f790bc5d61d58e9b8ec0fffbd4a5d2446c249d5002ee25cbe2c5260ab346e4b9e2bd60d1b858e9a413ce4c8558cae48e161f18633aa97d705",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "49ee5ff27e2e3ca4fe478b830297dadb5bed11f4b52eb068701b3171898f3f45",
+    "message": "6f097e30f1",
+    "signature": "18e1ad3c36860ed6b76de88636afa21428afb905bb5e137af59d37c2c6847e029547df6e1ce3188526d5dad5ad616360f348adad3bef7007e84680297dc1f20b",
+    "valid": true
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "49ee5ff27e2e3ca4fe478b830297dadb5bed11f4b52eb068701b3171898f3f45",
+    "message": "6f097e30f1",
+    "signature": "18e1ad3c36860ed6b76de88636afa21428afb905bb5e137af59d37c2c6847e02821bd5cb36462bddfc71d2788c5b4275f348adad3bef7007e84680297dc1f21b",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "49ee5ff27e2e3ca4fe478b830297dadb5bed11f4b52eb068701b3171898f3f45",
+    "message": "6f097e30f1",
+    "signature": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff09f61accd4a9ffc10b20a34096c62f72c3ee69c61ba5f4e7335f7836f3c69a0b",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "13f8091db95aacc9e3ff5b3abbdb2c2fa0e29e8ba0cd6613dbd5665b62d5b85f",
+    "message": "6f097e30f1",
+    "signature": "c05048dc8f600c086217ec3dc5da23c7358377a59a5813d94623915b864e3075b3d86dedd355d7142855af02a74b306ac1657511312f190183688e1ec21e760e",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "13f8091db95aacc9e3ff5b3abbdb2c2fa0e29e8ba0cd6613dbd5665b62d5b85f",
+    "message": "6f097e30f1",
+    "signature": "c05048dc9f600c086217ec3dc5da23c7358377a59a5813d94623915b864e3075b3d86dedd355d7142855af02a74b306ac1657511312f190183688e1ec21e760e",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "9c688278e97c6141ad16bad071d5371fa6fad11e82f56cb495948eadb7ab6188",
+    "message": "caa374fa5742",
+    "signature": "06bc3cde0e4f56c420aef07a1fb128ecc818a2913717dced476a44f8b658636cb77a2efc4ab2edbd250dc19d9fd30cf07f55b9f6c5dbba9d30c763ea9f17880a",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "9c688278e97c6141ad16bad071d5371fa6fad11e82f56cb495948eadb7ab6188",
+    "message": "caa374fa5742",
+    "signature": "06bc3cde0e4f56c420aef07a1fb128ecc818a2913717dced476a44f8b658636ca44e245965150016fca9b8407ecdeb048055b9f6c5dbba9d30c763ea9f17881a",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "9c688278e97c6141ad16bad071d5371fa6fad11e82f56cb495948eadb7ab6188",
+    "message": "caa374fa5742",
+    "signature": "0000000000000000000000000000000000000000000000000000000000000000f6a09f88301a3de8839a2d89eb22bbdebbb94fafc6fd4203931ee56b61a73402",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "4785d879056fe5b901563d4b42d14de18955d101bad54ac6001d6e5bf2736e8c",
+    "message": "caa374fa5742",
+    "signature": "58db633b99f172ef18c47c21aef932208caf1a7dd28ae267fa7a6f8abeb40d5994f527c0f836f71c67e1fc5869d78e6c7e7b6dc1212bffd24fa4d4892d5cc70d",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "4785d879056fe5b901563d4b42d14de18955d101bad54ac6001d6e5bf2736e8c",
+    "message": "caa374fa5742",
+    "signature": "58db633b99d172ef18c47c21aef932208caf1a7dd28ae267fa7a6f8abeb40d5994f527c0f836f71c67e1fc5869d78e6c7e7b6dc1212bffd24fa4d4892d5cc70d",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "58c77ee1d5b3243d44838d47eb5a9caa70334e77f7793be7367719546f9040da",
+    "message": "08705d6f370b17",
+    "signature": "033f76239c59b36087f3c24c467ba4b7be11b6497e960f78b047f57cb4e927fbc7fe271fcbd04cef5b81ae3bdb92ec8e883cf48bbcb20806c5f6f1472cf0830f",
+    "valid": true
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "58c77ee1d5b3243d44838d47eb5a9caa70334e77f7793be7367719546f9040da",
+    "message": "08705d6f370b17",
+    "signature": "033f76239c59b36087f3c24c467ba4b7be11b6497e960f78b047f57cb4e927fbb4d21d7ce5335f47321ea6deb98ccba3883cf48bbcb20806c5f6f1472cf0831f",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "58c77ee1d5b3243d44838d47eb5a9caa70334e77f7793be7367719546f9040da",
+    "message": "08705d6f370b17",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f71f723bb5fae8e7cfd00e12edcefcd82edfafbed1b3f96734b82820e243002",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "60854ff4bb5cbbb0baa17b3bb55a03586157f768fe365b440b441d61d6ebb2dc",
+    "message": "08705d6f370b17",
+    "signature": "ec008c8210b4b1b04be5175e8357242f3d5f8667119145c446670ccb5f1d243715aa4c643a778f37c456297b63c03b07092cfbe3e17904dfc4392c1bbc673005",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "60854ff4bb5cbbb0baa17b3bb55a03586157f768fe365b440b441d61d6ebb2dc",
+    "message": "08705d6f370b17",
+    "signature": "ec008c8210b4f1b04be5175e8357242f3d5f8667119145c446670ccb5f1d243715aa4c643a778f37c456297b63c03b07092cfbe3e17904dfc4392c1bbc673005",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "24e9a8c7974bf5c62c2fc26ecf369a6f902ade99f6488de499963216a58daf07",
+    "message": "365ab390e4a4c268",
+    "signature": "03f818ced1bfc85a0525eedc722ffbe608986148cbdefcaf8c7bec753051a0280665d970cfbdd956f634b2303d5ff8288e7514ddb4f2cdce575972b9e316eb01",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "24e9a8c7974bf5c62c2fc26ecf369a6f902ade99f6488de499963216a58daf07",
+    "message": "365ab390e4a4c268",
+    "signature": "03f818ced1bfc85a0525eedc722ffbe608986148cbdefcaf8c7bec753051a028f338cfcde920ecaeccd1a9d31b59d73d8e7514ddb4f2cdce575972b9e316eb11",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "24e9a8c7974bf5c62c2fc26ecf369a6f902ade99f6488de499963216a58daf07",
+    "message": "365ab390e4a4c268",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f865c9b6a672d66fe5e33919f302fdd6e0ed1e9575513d137e60387ba8c521502",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "aecf62e2f9efcf9bd20a1e4c713905c6ebdbd0fba8973b89919f4020bee9e2bf",
+    "message": "365ab390e4a4c268",
+    "signature": "52fa24fac6c5435ffffc68ece7f65eb51ae96429a4cb70f254a670924894652a4675542efcc70de08683b268208c71b8fafece4b13c0bd3ee09bac9506ef740d",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "aecf62e2f9efcf9bd20a1e4c713905c6ebdbd0fba8973b89919f4020bee9e2bf",
+    "message": "365ab390e4a4c268",
+    "signature": "52fa24fac6c543dffffc68ece7f65eb51ae96429a4cb70f254a670924894652a4675542efcc70de08683b268208c71b8fafece4b13c0bd3ee09bac9506ef740d",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "ecf0a9c1aa6c309b16f46a06f2daf3fbaa9a6c368176b4a9c6b1006b21919ffb",
+    "message": "d8a63e4a3341c2ac02",
+    "signature": "832da821e69af9ec3262451709c1886a0b160bfdc8a7ccd9c12eda9ef9803572e38150b0cd537b8e40a8bf3659e8a2be4c2bb722e47d662f6713d5e517869608",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "ecf0a9c1aa6c309b16f46a06f2daf3fbaa9a6c368176b4a9c6b1006b21919ffb",
+    "message": "d8a63e4a3341c2ac02",
+    "signature": "832da821e69af9ec3262451709c1886a0b160bfdc8a7ccd9c12eda9ef9803572d055460de8b68de61645b7d937e281d34c2bb722e47d662f6713d5e517869618",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "ecf0a9c1aa6c309b16f46a06f2daf3fbaa9a6c368176b4a9c6b1006b21919ffb",
+    "message": "d8a63e4a3341c2ac02",
+    "signature": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fb764f6912e6f2639c81ef3e80fb72d00883bc20e2eeba645e01a53f2d6d8cc08",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "c6c1af7df6310ac7405d352bb7bc0b38732e4f998bc2ed5db463bdadcfc1a8bb",
+    "message": "d8a63e4a3341c2ac02",
+    "signature": "37cd0a58abf2354804a0b72c06b2a5086d8eea64a11c0f5eeeb0c0a9308d2b6eeac8d9071d6bf884ebdd3f6b89d1fb39382890b1490c020b8ab99d90377f6604",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "c6c1af7df6310ac7405d352bb7bc0b38732e4f998bc2ed5db463bdadcfc1a8bb",
+    "message": "d8a63e4a3341c2ac02",
+    "signature": "37cd0a58abf2354805a0b72c06b2a5086d8eea64a11c0f5eeeb0c0a9308d2b6eeac8d9071d6bf884ebdd3f6b89d1fb39382890b1490c020b8ab99d90377f6604",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "6ed8e09eb473cdf536e7072dbc9299af809768ea539eb25df99ea84c9dadc63f",
+    "message": "ccc1a61feb89fdd02bce",
+    "signature": "95bf431350a5bb41a853aef41fda83da7e672cee756c6a1d5bb5ddc820ed3d1744c1dc49bb9f7b4874d9336498fae5c21663bb30c599bc8941b095d0eb498a04",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "6ed8e09eb473cdf536e7072dbc9299af809768ea539eb25df99ea84c9dadc63f",
+    "message": "ccc1a61feb89fdd02bce",
+    "signature": "95bf431350a5bb41a853aef41fda83da7e672cee756c6a1d5bb5ddc820ed3d173195d2a6d5028ea04a762b0777f4c4d71663bb30c599bc8941b095d0eb498a14",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "6ed8e09eb473cdf536e7072dbc9299af809768ea539eb25df99ea84c9dadc63f",
+    "message": "ccc1a61feb89fdd02bce",
+    "signature": "0000000000000000000000000000000000000000000000000000000000000080039338714cd9d706b3c15d5e4a281662f8fa77af76fd3335117aaed851dd6e0a",
+    "valid": true
+  },
+  {
+    "kind": "honest",
+    "publicKey": "20db39dd987889c0cc2db06f3e12bf259a6b75ade398dbafc5b489541628855d",
+    "message": "ccc1a61feb89fdd02bce",
+    "signature": "0a6642f8d59a564d5754e8d7ed8be972020dae3a569d2688c1feea2363cde1d61b41f4e62510275f5af9383bd408d77b01b64345d24167638f5efd4533270d0e",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "20db39dd987889c0cc2db06f3e12bf259a6b75ade398dbafc5b489541628855d",
+    "message": "ccc1a61feb89fdd02bce",
+    "signature": "0a6642f8d59a564d5756e8d7ed8be972020dae3a569d2688c1feea2363cde1d61b41f4e62510275f5af9383bd408d77b01b64345d24167638f5efd4533270d0e",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "658864de2dafc3a68c1deb43a36703286d68623763f099ef4ba717a614dfaebb",
+    "message": "a727ed6509ba8f356aeda6",
+    "signature": "f0fc1f094b3e3c14660d4a517c4f2b04b76e6e24ca2d29f8d9cd16ac34bfd8b76fcdd3e03dda410706c0db0fc117d7bda766c95fc746421f11122ab38d249f09",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "658864de2dafc3a68c1deb43a36703286d68623763f099ef4ba717a614dfaebb",
+    "message": "a727ed6509ba8f356aeda6",
+    "signature": "f0fc1f094b3e3c14660d4a517c4f2b04b76e6e24ca2d29f8d9cd16ac34bfd8b75ca1c93d583d545fdc5cd3b29f11b6d2a766c95fc746421f11122ab38d249f19",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "658864de2dafc3a68c1deb43a36703286d68623763f099ef4ba717a614dfaebb",
+    "message": "a727ed6509ba8f356aeda6",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffde2ac2434927ab8a4b7fc1139458d4bb72209054b8059151753203d0bf70920b",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "4597573baad01ddc403f34baad5f2bcfaebc8101fe972335502173c51eb4799e",
+    "message": "a727ed6509ba8f356aeda6",
+    "signature": "dd8bcf9f55347f158fac0b960e4bfcadae04acbe3ef81e2380b8eabb0109a34afdc446ac544f268ab1391bc18d5e7de799f224e92a8f12e3a857a67b244faa08",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "4597573baad01ddc403f34baad5f2bcfaebc8101fe972335502173c51eb4799e",
+    "message": "a727ed6509ba8f356aeda6",
+    "signature": "dd8bcf9f55347f158fac0f960e4bfcadae04acbe3ef81e2380b8eabb0109a34afdc446ac544f268ab1391bc18d5e7de799f224e92a8f12e3a857a67b244faa08",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "481bb2bea6c67847e811f40a70ac9f5fab3abcdd6afea4a94336bd987a3ccd9a",
+    "message": "497484cd9783982b7b387cdd",
+    "signature": "1bc688d902cea84c077e60350d79c9e080904dc7fb28ffa6c7f5b68ecff30291fdea7f82abf282df2cc945fd6042f83688e017c780c1a6b6167042534cf8ba03",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "481bb2bea6c67847e811f40a70ac9f5fab3abcdd6afea4a94336bd987a3ccd9a",
+    "message": "497484cd9783982b7b387cdd",
+    "signature": "1bc688d902cea84c077e60350d79c9e080904dc7fb28ffa6c7f5b68ecff30291eabe75dfc555953703663da03f3cd74b88e017c780c1a6b6167042534cf8ba13",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "481bb2bea6c67847e811f40a70ac9f5fab3abcdd6afea4a94336bd987a3ccd9a",
+    "message": "497484cd9783982b7b387cdd",
+    "signature": "0100000000000000000000000000000000000000000000000000000000000000e2e1beb313ecebc182eac130e8d0bfde0bdec7aa614037976b09cf3d0e751603",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "7240f04ba6b4bccc7af1b4c4379bead23ebb7b1939eea7adc358bfa76c69f74f",
+    "message": "497484cd9783982b7b387cdd",
+    "signature": "495e9fa3ee362041c808d1cf84745731f7a6dfcf07bc283475fa5868b190978c4326ca6e18e1306151125289e38a5300691b3fc3dabc9bb66e680d8db658110e",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "7240f04ba6b4bccc7af1b4c4379bead23ebb7b1939eea7adc358bfa76c69f74f",
+    "message": "497484cd9783982b7b387cdd",
+    "signature": "495e9fa3ee362041c808d1c784745731f7a6dfcf07bc283475fa5868b190978c4326ca6e18e1306151125289e38a5300691b3fc3dabc9bb66e680d8db658110e",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "b76febec7f6e2e2c5b3c5eae52b76307ee014afd830a6f43fdc3d2c7931d5158",
+    "message": "d5edd3cdddb8a1168cb3958c3e",
+    "signature": "5f27e5338ff5a8451fc10a2294370765f771d37b93cb98648f37a67c7eee5e311316683d0aef9d79eeeac3b47302747d46191570dd6011806c6707003f086802",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "b76febec7f6e2e2c5b3c5eae52b76307ee014afd830a6f43fdc3d2c7931d5158",
+    "message": "d5edd3cdddb8a1168cb3958c3e",
+    "signature": "5f27e5338ff5a8451fc10a2294370765f771d37b93cb98648f37a67c7eee5e3100ea5d9a2452b0d1c487bb5752fc529246191570dd6011806c6707003f086812",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "b76febec7f6e2e2c5b3c5eae52b76307ee014afd830a6f43fdc3d2c7931d5158",
+    "message": "d5edd3cdddb8a1168cb3958c3e",
+    "signature": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05d8611bd871b9455468d7155ec62f9ed78705f4a91d01476416db3c99f432ed0d",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "2b1c8186df6ffb5e3fdea441585ea8d7136a9c2e8d0ac4ac5c38d0dd9ec36167",
+    "message": "d5edd3cdddb8a1168cb3958c3e",
+    "signature": "87ac3003d3367760fa4cfc75318fd9c0108692da807cc4a2d60a6a6d1b22595745486484d3a1b5e854228a9f62bbcdb19ab63de004bda8431b417c695f5aa800",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "2b1c8186df6ffb5e3fdea441585ea8d7136a9c2e8d0ac4ac5c38d0dd9ec36167",
+    "message": "d5edd3cdddb8a1168cb3958c3e",
+    "signature": "87ac3003d3367760fa4cfc75218fd9c0108692da807cc4a2d60a6a6d1b22595745486484d3a1b5e854228a9f62bbcdb19ab63de004bda8431b417c695f5aa800",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "d125375757fbbc2a965ead6086dc90ba8ba07264c57e1a5b4c76148d397e0020",
+    "message": "fe1c36d0771c3d2c34fbb78ceca0",
+    "signature": "84349a921b4f4392183a29222454d2375754b94673e93d83bceec2dc0dcb6605a4701adbcdb0f00297c11059db8de0e9eaf1fc06dcec06d6c8128b463128b20c",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "d125375757fbbc2a965ead6086dc90ba8ba07264c57e1a5b4c76148d397e0020",
+    "message": "fe1c36d0771c3d2c34fbb78ceca0",
+    "signature": "84349a921b4f4392183a29222454d2375754b94673e93d83bceec2dc0dcb660591441038e813035b6d5e08fcb987bffeeaf1fc06dcec06d6c8128b463128b21c",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "d125375757fbbc2a965ead6086dc90ba8ba07264c57e1a5b4c76148d397e0020",
+    "message": "fe1c36d0771c3d2c34fbb78ceca0",
+    "signature": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f15612260f36f24b930606879c116922b386fc21ae7d0cb9798fc8a6d0e7a6609",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "57aca0b93386a44ae08f76cf31a383ad0fd2e00e9354bd5c579421c301c9d955",
+    "message": "fe1c36d0771c3d2c34fbb78ceca0",
+    "signature": "361d8be3a56d3735d63862a5031c7dad36591f2989d9aba62af8a6164d1861afb1a4311858877481e5a080154ce90cbf9a9d62356bf6adfc1fd62e533a30f805",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "57aca0b93386a44ae08f76cf31a383ad0fd2e00e9354bd5c579421c301c9d955",
+    "message": "fe1c36d0771c3d2c34fbb78ceca0",
+    "signature": "361d8be3a56d3735d63862a5033c7dad36591f2989d9aba62af8a6164d1861afb1a4311858877481e5a080154ce90cbf9a9d62356bf6adfc1fd62e533a30f805",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "27a9ce54ba0646e0ba89563cff94ec2807cd87a58a72b9f663ced22114c57a44",
+    "message": "ef516ad4cd7b49bcf9b112326704b2",
+    "signature": "849c04d53c52e6e08c77fbbb2834b3fae1235d6774a9b20c88b2aea2dcec2129c127701ff0b477a8b5c63ffe9f7151b13dc9cea283c7948e90d22028bb14a20b",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "27a9ce54ba0646e0ba89563cff94ec2807cd87a58a72b9f663ced22114c57a44",
+    "message": "ef516ad4cd7b49bcf9b112326704b2",
+    "signature": "849c04d53c52e6e08c77fbbb2834b3fae1235d6774a9b20c88b2aea2dcec2129aefb657c0a188a008c6337a17e6b30c63dc9cea283c7948e90d22028bb14a21b",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "27a9ce54ba0646e0ba89563cff94ec2807cd87a58a72b9f663ced22114c57a44",
+    "message": "ef516ad4cd7b49bcf9b112326704b2",
+    "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a7a1cb993670b66ff0aa1acf90f9597a5756a4a405d4578b511a9448e15b4aa00",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "75772cf0f2fb23229a2d607f69776921ef4a863d2b395b5ac0295ff33021d36f",
+    "message": "ef516ad4cd7b49bcf9b112326704b2",
+    "signature": "5b45fe01baf37927d9861bde766b8faef107026f46ddf9488ceaf1ea0e046329b994d17badbd7147f961219f0789178f2122d1d1422d9e5a91ac36720f10cf0c",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "75772cf0f2fb23229a2d607f69776921ef4a863d2b395b5ac0295ff33021d36f",
+    "message": "ef516ad4cd7b49bcf9b112326704b2",
+    "signature": "5b45fe01baf37927d9861bde766bcfaef107026f46ddf9488ceaf1ea0e046329b994d17badbd7147f961219f0789178f2122d1d1422d9e5a91ac36720f10cf0c",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "978a861af1b851238e6093771aa899cafc77609f9675244a61a70879bdc7cb38",
+    "message": "dc7dd1f67c6e4cc64992d5be50d43bef",
+    "signature": "7bab761e648e6b9b9c2998c179cd4c903091035d6746951ff94cc973883133ff945d062e9777d8cdadaca8984649ca3eb30d5975e2ad66f15b01427affe68a08",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "978a861af1b851238e6093771aa899cafc77609f9675244a61a70879bdc7cb38",
+    "message": "dc7dd1f67c6e4cc64992d5be50d43bef",
+    "signature": "7bab761e648e6b9b9c2998c179cd4c903091035d6746951ff94cc973883133ff8131fc8ab1daea258449a03b2543a953b30d5975e2ad66f15b01427affe68a18",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "978a861af1b851238e6093771aa899cafc77609f9675244a61a70879bdc7cb38",
+    "message": "dc7dd1f67c6e4cc64992d5be50d43bef",
+    "signature": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdb343add49a7385e80cf6fbe6b98efb4573dbc84a35fa1f0729b77795380cf01",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "db641930a42eee81541bc39b553e18f0561f7e4ca10f1599a1be64fe8b2ad960",
+    "message": "dc7dd1f67c6e4cc64992d5be50d43bef",
+    "signature": "47d19f1f92ba21ae5db3272a7f614675b73b876c9da2e05157363d118aea3904d0770c50601b8fd095677408a568c0e899468c4febd887b89c78bf9dc114420b",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "db641930a42eee81541bc39b553e18f0561f7e4ca10f1599a1be64fe8b2ad960",
+    "message": "dc7dd1f67c6e4cc64992d5be50d43bef",
+    "signature": "47d19f1f92ba21ae5db3272a7f6146f5b73b876c9da2e05157363d118aea3904d0770c50601b8fd095677408a568c0e899468c4febd887b89c78bf9dc114420b",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "9e33ef15e4f239a70b9963456c5fd05dedd5a51d780df9d84f4521a5ecf2ee0d",
+    "message": "2936ae2ba8917ca65f8a7e89b7e56f1eb8",
+    "signature": "8038fb8af276286be2e4d4b759993911ffe49a9161ae1614f1544ac3b0a14168d25e5fed24d5d664b2e98fdc4644eb16eb35c9a030f61551bc2cb27f37cd280c",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "9e33ef15e4f239a70b9963456c5fd05dedd5a51d780df9d84f4521a5ecf2ee0d",
+    "message": "2936ae2ba8917ca65f8a7e89b7e56f1eb8",
+    "signature": "8038fb8af276286be2e4d4b759993911ffe49a9161ae1614f1544ac3b0a14168bf32554a3f38e9bc8886877f253eca2beb35c9a030f61551bc2cb27f37cd281c",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "9e33ef15e4f239a70b9963456c5fd05dedd5a51d780df9d84f4521a5ecf2ee0d",
+    "message": "2936ae2ba8917ca65f8a7e89b7e56f1eb8",
+    "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa2668af643ecd105678edeb25eba487b8ec2fa3dfb5bd32b09b2665e1a605bd05",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "154c86516637a7ce207cbf2aa9becef13275f93d24edaadbcb96d2c0a5cae7b0",
+    "message": "2936ae2ba8917ca65f8a7e89b7e56f1eb8",
+    "signature": "5e8cc4bc7cac1fdad2eac54edb43d38b71d6a5782c99ea6b05298bb6817b6b01a42bf0518f6a55f09fb3d84b583002e97b23537a650e5a5a2a6a40a88c7e0407",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "154c86516637a7ce207cbf2aa9becef13275f93d24edaadbcb96d2c0a5cae7b0",
+    "message": "2936ae2ba8917ca65f8a7e89b7e56f1eb8",
+    "signature": "5e8cc4bc7cac1fdad2eac54edb43d38b70d6a5782c99ea6b05298bb6817b6b01a42bf0518f6a55f09fb3d84b583002e97b23537a650e5a5a2a6a40a88c7e0407",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "6e274e255b5b71c817610d5628d4f3e9a8ff8c7cd53c84f47cec19f767ae930b",
+    "message": "5ea4889f0ae51aaedaf421b04d0a1cca6309",
+    "signature": "f99b1968f6959a6a6c110092996dc8cb6666e93d09121af88a2747635622a8ea15772a37a1fd360da0848c2419128a998add54a754feb334e666ec51097a7b0a",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "6e274e255b5b71c817610d5628d4f3e9a8ff8c7cd53c84f47cec19f767ae930b",
+    "message": "5ea4889f0ae51aaedaf421b04d0a1cca6309",
+    "signature": "f99b1968f6959a6a6c110092996dc8cb6666e93d09121af88a2747635622a8ea024b2094bb604965762184c7f70b69ae8add54a754feb334e666ec51097a7b1a",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "6e274e255b5b71c817610d5628d4f3e9a8ff8c7cd53c84f47cec19f767ae930b",
+    "message": "5ea4889f0ae51aaedaf421b04d0a1cca6309",
+    "signature": "01000000000000000000000000000000000000000000000000000000000000807a26a5eab4bb6c43ceb43b787c429c6825774f46fd7bed36be41b9cf181fa30e",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "2916f4e557e8e28b8ca313a7bd42133ac92d38a49688178e201d62496e881fd1",
+    "message": "5ea4889f0ae51aaedaf421b04d0a1cca6309",
+    "signature": "3c73d89fa8dbaee0a1fc5a170509a0e4a2895b9131898013591b7b1739f15899a3c7aaa62ce3038262dde144216fe8326d5dd469281ce57d4c231fb533248f02",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "2916f4e557e8e28b8ca313a7bd42133ac92d38a49688178e201d62496e881fd1",
+    "message": "5ea4889f0ae51aaedaf421b04d0a1cca6309",
+    "signature": "3c73d89fa8dbaee0a1fc5a170509a0e4a28b5b9131898013591b7b1739f15899a3c7aaa62ce3038262dde144216fe8326d5dd469281ce57d4c231fb533248f02",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "667fe1c507a98a67fde8e6fd30870ae29ef43f3db510b1ae66faa8a00f90b59c",
+    "message": "df605d3c289971a7ff952862a9e48f60c820c3",
+    "signature": "a272f326feade8efbdd6b580b96cd72c2600c12ce0c62b6e70b167ac31763d6e29b6ec0746fb52eeb4108b561d94d1319a266981e67cba60468395f35042e70d",
+    "valid": true
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "667fe1c507a98a67fde8e6fd30870ae29ef43f3db510b1ae66faa8a00f90b59c",
+    "message": "df605d3c289971a7ff952862a9e48f60c820c3",
+    "signature": "a272f326feade8efbdd6b580b96cd72c2600c12ce0c62b6e70b167ac31763d6e168ae264605e65468bad82f9fb8db0469a266981e67cba60468395f35042e71d",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "667fe1c507a98a67fde8e6fd30870ae29ef43f3db510b1ae66faa8a00f90b59c",
+    "message": "df605d3c289971a7ff952862a9e48f60c820c3",
+    "signature": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc850f4f2772b2e416a59a3db31b10142be7cd66d57e7777d1cdf00e22b2fac2ca08",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "4cd6ed9625f0aab51ad38a929b07b0cafb0b6bee8c32f822ef4bc568654fb78f",
+    "message": "df605d3c289971a7ff952862a9e48f60c820c3",
+    "signature": "9e4858bfebcc5b120fd2ff847ddf1fc73e3e5cadc5d9cda04dc550cfa2f5d1064bdcacca18e5645a0b3ab84b1ed8e54cc2499deceaf03ea839fd0bd62157a802",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "4cd6ed9625f0aab51ad38a929b07b0cafb0b6bee8c32f822ef4bc568654fb78f",
+    "message": "df605d3c289971a7ff952862a9e48f60c820c3",
+    "signature": "9e4858bfebcc5b120fd2ff847ddf1fc73e3e58adc5d9cda04dc550cfa2f5d1064bdcacca18e5645a0b3ab84b1ed8e54cc2499deceaf03ea839fd0bd62157a802",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "f56cbe68b9e2b2dfb6e3add9728b5f35f5c8fdca96509f22943eafbf380220d9",
+    "message": "7995ec6a3c9ef0dd61d542470537fc6a52f7eaa3",
+    "signature": "eedcd2c52d1b575488c7d874f2f735f2d3c180cc19360d785ef92c0a12c891bff003dabe95ff1261a263bac1178e09fc86f5653da830d3d76e979c7619a9ee01",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "f56cbe68b9e2b2dfb6e3add9728b5f35f5c8fdca96509f22943eafbf380220d9",
+    "message": "7995ec6a3c9ef0dd61d542470537fc6a52f7eaa3",
+    "signature": "eedcd2c52d1b575488c7d874f2f735f2d3c180cc19360d785ef92c0a12c891bfddd7cf1bb06225b97800b264f687e81087f5653da830d3d76e979c7619a9ee11",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "f56cbe68b9e2b2dfb6e3add9728b5f35f5c8fdca96509f22943eafbf380220d9",
+    "message": "7995ec6a3c9ef0dd61d542470537fc6a52f7eaa3",
+    "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fd2306d82d9e424e873a7f7a002f9a2e241a5fe33a3d3037f4745f182914a5d06",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "730c789a54f9fe1118f339782875c69efe1e29e91b0f01e448353111548a9c6c",
+    "message": "7995ec6a3c9ef0dd61d542470537fc6a52f7eaa3",
+    "signature": "cb3e1ca188dab6c3eaf7185efbef5734ddd905efead973ac8ac8344e42b2c7ea325ae6b41def1047c6eda7fa90140610ad4038a2895d769497cd0b519966d806",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "730c789a54f9fe1118f339782875c69efe1e29e91b0f01e448353111548a9c6c",
+    "message": "7995ec6a3c9ef0dd61d542470537fc6a52f7eaa3",
+    "signature": "cb3e1ca188dab6c3eaf7185efbef5734ddd905e7ead973ac8ac8344e42b2c7ea325ae6b41def1047c6eda7fa90140610ad4038a2895d769497cd0b519966d806",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "1d31511dd7baa4aa9dfeed587cbf3114aeca2c37d2e6cec10cc9a895512c399f",
+    "message": "3a5ab48c6ac7feb3fb4ac677ecc76cef4d91fe3604",
+    "signature": "a7d2abbf9a38285172347196eb88304018c72ad2b829dd9f07ad4b58880d9db44f3c07a1398cb65372d1a2109a5481dda8ac21a00cc7907d9878a27dd9dac403",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "1d31511dd7baa4aa9dfeed587cbf3114aeca2c37d2e6cec10cc9a895512c399f",
+    "message": "3a5ab48c6ac7feb3fb4ac677ecc76cef4d91fe3604",
+    "signature": "a7d2abbf9a38285172347196eb88304018c72ad2b829dd9f07ad4b58880d9db43c10fdfd53efc8ab486e9ab3784e60f2a8ac21a00cc7907d9878a27dd9dac413",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "1d31511dd7baa4aa9dfeed587cbf3114aeca2c37d2e6cec10cc9a895512c399f",
+    "message": "3a5ab48c6ac7feb3fb4ac677ecc76cef4d91fe3604",
+    "signature": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0c5461875b7abdd80a968dd159e53ab9e304f01fe16619fe499d7e85e607090c",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "b57e96a718a7165144937bc9f8d08a0bf83ca13f666ade462f80d1b2f8aad90a",
+    "message": "3a5ab48c6ac7feb3fb4ac677ecc76cef4d91fe3604",
+    "signature": "104ea6961d2da0ada776c42c7639b66e75eea4de814f5857cc453073ad26b50846c3ae05f282c498b2055fe7d71b26078bfc8ab87895cef28987f750a1a16e04",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "b57e96a718a7165144937bc9f8d08a0bf83ca13f666ade462f80d1b2f8aad90a",
+    "message": "3a5ab48c6ac7feb3fb4ac677ecc76cef4d91fe3604",
+    "signature": "104ea6961d2da0ada776c42c7639b66e75eea4de914f5857cc453073ad26b50846c3ae05f282c498b2055fe7d71b26078bfc8ab87895cef28987f750a1a16e04",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "e22d1e1d0f384c7a6d1d62dba0064953fa98942055dc103a4c7698dd1bc142b0",
+    "message": "f22b8a29e7b3647bc672c127c47612dbefd5a729a4eb",
+    "signature": "da508e2082a07062b53b12962e354340ccd40b9ee3347c910766791f5079ea1e09be84ed01286a64f1f4143689862bd3078a1caae5afdd021a4cadbbfd64aa0e",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "e22d1e1d0f384c7a6d1d62dba0064953fa98942055dc103a4c7698dd1bc142b0",
+    "message": "f22b8a29e7b3647bc672c127c47612dbefd5a729a4eb",
+    "signature": "da508e2082a07062b53b12962e354340ccd40b9ee3347c910766791f5079ea1ef6917a4a1c8b7cbcc7910cd967800ae8078a1caae5afdd021a4cadbbfd64aa1e",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "e22d1e1d0f384c7a6d1d62dba0064953fa98942055dc103a4c7698dd1bc142b0",
+    "message": "f22b8a29e7b3647bc672c127c47612dbefd5a729a4eb",
+    "signature": "00000000000000000000000000000000000000000000000000000000000000001f2941dde7fa9fb378ef2ca05b1d13caf4c44edab41ad9900dc606029c72ab01",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "8a062dc620b41d0fa5ded412419034093866c86dae022f59ab127b44a4b43ae3",
+    "message": "f22b8a29e7b3647bc672c127c47612dbefd5a729a4eb",
+    "signature": "b02a2ec583c51ccb779e13ef5dd22dcb654bfeb3d075d85952d711a314feef75119aca9058535d56c4075a7acf55b2db1d7b6105c967197b35b806637939ee06",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "8a062dc620b41d0fa5ded412419034093866c86dae022f59ab127b44a4b43ae3",
+    "message": "f22b8a29e7b3647bc672c127c47612dbefd5a729a4eb",
+    "signature": "b02a2ec583c51ccb779e13ef5dd22dcb654bfeb3d055d85952d711a314feef75119aca9058535d56c4075a7acf55b2db1d7b6105c967197b35b806637939ee06",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "c9d1c26f8dfcd58f0d06bd6418e96dc6b0ecee8528e6df9d66c31222260b0810",
+    "message": "553df7e4262bca547ecac845e518cda0c72e6000fd5936",
+    "signature": "730f9136efeccbf632f5d8456f9a5d890a33fcc17fdba46f32df77c799454c174c95cb4c60b354efebb5473f0d0efee952afe82f2c8db064548a39c7433c2b0f",
+    "valid": false
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "c9d1c26f8dfcd58f0d06bd6418e96dc6b0ecee8528e6df9d66c31222260b0810",
+    "message": "553df7e4262bca547ecac845e518cda0c72e6000fd5936",
+    "signature": "730f9136efeccbf632f5d8456f9a5d890a33fcc17fdba46f32df77c799454c173969c1a97a166747c2523fe2eb07ddfe52afe82f2c8db064548a39c7433c2b1f",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "c9d1c26f8dfcd58f0d06bd6418e96dc6b0ecee8528e6df9d66c31222260b0810",
+    "message": "553df7e4262bca547ecac845e518cda0c72e6000fd5936",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaddb231ac73ed47ec4ef906407cf654d287f540427d6c059f2be46332bea570c",
+    "valid": false
+  },
+  {
+    "kind": "honest",
+    "publicKey": "96e4b39f0510a4c98c076f449290cf7267a011afcc84385f68331e948a397ff1",
+    "message": "553df7e4262bca547ecac845e518cda0c72e6000fd5936",
+    "signature": "878a64f8f9ee360ab8fe2776bf49125e32ab418ff11edcd5690a7b7f7fe784f22b9fb7212c7caabd2026fe6f5e7fdc4fd7622299cc5d007860a6902cc7ecb50f",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "96e4b39f0510a4c98c076f449290cf7267a011afcc84385f68331e948a397ff1",
+    "message": "553df7e4262bca547ecac845e518cda0c72e6000fd5936",
+    "signature": "878a64f8f9ee360ab8fe2776bf49125e32ab418ff11e9cd5690a7b7f7fe784f22b9fb7212c7caabd2026fe6f5e7fdc4fd7622299cc5d007860a6902cc7ecb50f",
+    "valid": false
+  },
+  {
+    "kind": "mixed-order key or R",
+    "publicKey": "fee1c59a8ae879e7c3787d35507ce2cb48800917494ebeaa84d0b05108c5f5ad",
+    "message": "adea7127a31be16ab8b33eef814c3c953e8ac8701bee6de5",
+    "signature": "acdeaf6af30b14163120bb85a5bc9ac37036699e9fef6c25f9344c309de31366dc66e9bb1f0c4d8eb57dd41e061fbb6bf670b759b01807f9e5740a6b9cb53204",
+    "valid": true
+  },
+  {
+    "kind": "S not reduced",
+    "publicKey": "fee1c59a8ae879e7c3787d35507ce2cb48800917494ebeaa84d0b05108c5f5ad",
+    "message": "adea7127a31be16ab8b33eef814c3c953e8ac8701bee6de5",
+    "signature": "acdeaf6af30b14163120bb85a5bc9ac37036699e9fef6c25f9344c309de31366c93adf183a6f5fe68b1accc1e4189a80f670b759b01807f9e5740a6b9cb53214",
+    "valid": false
+  },
+  {
+    "kind": "small-order R",
+    "publicKey": "fee1c59a8ae879e7c3787d35507ce2cb48800917494ebeaa84d0b05108c5f5ad",
+    "message": "adea7127a31be16ab8b33eef814c3c953e8ac8701bee6de5",
+    "signature": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fb00d3d94263ec64c3deb5ecd5d8e93be1afce5fd5b9412086f91870b916d850f",
+    "valid": true
+  },
+  {
+    "kind": "honest",
+    "publicKey": "c1f806bff691a90788b9f9076411ce61300af2b94df247b0ff9aa0833809fd5e",
+    "message": "adea7127a31be16ab8b33eef814c3c953e8ac8701bee6de5",
+    "signature": "d4242d846fa6020f8246ec93f5ff05927942894925b13145fa3fafef3880b4634a666df1e5a464a283a98c2673e89c3234a9decbcf536e11edd733e7c3c74d03",
+    "valid": true
+  },
+  {
+    "kind": "tampered",
+    "publicKey": "c1f806bff691a90788b9f9076411ce61300af2b94df247b0ff9aa0833809fd5e",
+    "message": "adea7127a31be16ab8b33eef814c3c953e8ac8701bee6de5",
+    "signature": "d4242d846fa6020f8246ec93f5ff05927942894925b131c5fa3fafef3880b4634a666df1e5a464a283a98c2673e89c3234a9decbcf536e11edd733e7c3c74d03",
+    "valid": false
+  }
+]

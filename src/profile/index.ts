@@ -9,8 +9,9 @@
 import type { Profile, ProfileSignature, ProfileSignatureRole } from '../build/types.js';
 import { Profile as ValidateProfile } from '../validate/index.js';
 import { RoleSubject, SignMulti, VerifyMultiSignature } from '../sign/index.js';
+import { isBytes, textOf } from '../bytes.js';
 
-type Raw = Buffer | string;
+type Raw = Uint8Array | string;
 type Signer = Parameters<typeof SignMulti>[1];
 
 const didPkhEip155Prefix = 'did:pkh:eip155:';
@@ -28,11 +29,11 @@ export function NormalizeID(id: unknown): string | undefined {
 }
 
 function toRaw(doc: Raw | Profile): Raw {
-  return typeof doc === 'string' || Buffer.isBuffer(doc) ? doc : JSON.stringify(doc);
+  return typeof doc === 'string' || isBytes(doc) ? doc : JSON.stringify(doc);
 }
 
 function parse(raw: Raw): unknown {
-  return JSON.parse(Buffer.isBuffer(raw) ? raw.toString('utf8') : raw);
+  return JSON.parse(textOf(raw));
 }
 
 /**

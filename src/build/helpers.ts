@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { hexEncode, randomBytes } from '../bytes.js';
 
 export type Builder<T> = { build(): T };
 
@@ -13,8 +13,13 @@ export function nowIso(): string {
   return new Date().toISOString();
 }
 
+/** A random (version 4) UUID, from the runtime's CSPRNG. */
 export function generateId(): string {
-  return randomUUID();
+  const bytes = randomBytes(16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = hexEncode(bytes);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 /** Produce a kebab-case slug from free text (generator helper, not schema validation). */

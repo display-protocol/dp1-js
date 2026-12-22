@@ -2,9 +2,9 @@
 // refVersion 1.4.0). Fixtures under tests/fixtures/dp1 are byte copies of the spec's examples.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { createPrivateKey } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { bytesOf, filled } from '../support/bytes.js';
+import { fixtureJSON, fixtureNames, fixtureText } from '../support/fixtures.js';
+import { ed25519Pkcs8 } from '../support/keys.js';
 import {
   AcceptProfile,
   ChannelBuilder,
@@ -34,12 +34,8 @@ import {
 import type { Profile } from '../../src/index.js';
 import { ErrValidation } from '../../src/errors.js';
 
-const fixtures = join(__dirname, '../fixtures/dp1');
-
 function jsonFiles(dir: string) {
-  return readdirSync(dir)
-    .filter(f => f.endsWith('.json'))
-    .map(f => ({ name: f, doc: JSON.parse(readFileSync(join(dir, f), 'utf8')) }));
+  return fixtureNames(dir).map(f => ({ name: f, doc: fixtureJSON(`${dir}/${f}`) }));
 }
 
 function isValidationError(err: unknown): boolean {
@@ -49,17 +45,13 @@ function isValidationError(err: unknown): boolean {
 // Deterministic ed25519 keys from fixed seeds (PKCS#8 DER prefix + 32-byte seed), so the
 // signature regression below is byte-stable.
 function ed25519Key(seedByte: number) {
-  const der = Buffer.concat([
-    Buffer.from('302e020100300506032b657004220420', 'hex'),
-    Buffer.alloc(32, seedByte),
-  ]);
-  return createPrivateKey({ key: der, format: 'der', type: 'pkcs8' });
+  return ed25519Pkcs8(filled(32, seedByte));
 }
 
 const subjectSigner = NewEd25519Signer(ed25519Key(1));
 const publisherSigner = NewEd25519Signer(ed25519Key(2));
-const subjectKid = subjectSigner.sign(Buffer.alloc(32))[0];
-const publisherKid = publisherSigner.sign(Buffer.alloc(32))[0];
+const subjectKid = subjectSigner.sign(filled(32))[0];
+const publisherKid = publisherSigner.sign(filled(32))[0];
 const aliceId = '3b1f0a52-6f0e-4a56-9d3c-0d3d6d3a1c11';
 const otherId = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const ts = '2026-12-10T00:00:00Z';
@@ -81,13 +73,13 @@ function withSignatures(profile: Profile, ...sigs: NonNullable<Profile['signatur
 // --- fixtures (profile.md §7) ---
 
 test('every dp1 example profile validates', () => {
-  const docs = jsonFiles(join(fixtures, 'profiles'));
+  const docs = jsonFiles('profiles');
   assert.equal(docs.length, 2);
   for (const { name, doc } of docs) assert.doesNotThrow(() => ValidateProfile(doc), name);
 });
 
 test('every dp1 rejected profile is refused, even as an unsigned draft where it is not about signatures', () => {
-  const docs = jsonFiles(join(fixtures, 'profiles/rejected'));
+  const docs = jsonFiles('profiles/rejected');
   assert.equal(docs.length, 7);
   for (const { name, doc } of docs) {
     assert.throws(() => ValidateProfile(doc), isValidationError, name);
@@ -104,18 +96,16 @@ test('every dp1 rejected profile is refused, even as an unsigned draft where it 
 });
 
 test('dp1 playlist item examples: Entity.ref with a UUID id passes, ref without id or not a string fails', () => {
-  const ok = JSON.parse(
-    readFileSync(join(fixtures, 'playlists/items/item-with-entity-ref.json'), 'utf8')
-  );
+  const ok = fixtureJSON('playlists/items/item-with-entity-ref.json');
   assert.doesNotThrow(() => ValidatePlaylistItemWithPlaylistsExtension(ok));
-  const rejected = jsonFiles(join(fixtures, 'playlists/items/rejected'));
+  const rejected = jsonFiles('playlists/items/rejected');
   assert.equal(rejected.length, 9);
   for (const { name, doc } of rejected)
     assert.throws(() => ValidatePlaylistItemWithPlaylistsExtension(doc), isValidationError, name);
 });
 
 test('the fixtures exercise only the schema: their placeholder signatures confer nothing', () => {
-  const doc = JSON.parse(readFileSync(join(fixtures, 'profiles/self-signed-profile.json'), 'utf8'));
+  const doc = fixtureJSON('profiles/self-signed-profile.json');
   assert.deepEqual(VerifiedProfileSigners(doc), []);
   const res = AcceptProfile(doc, { entryId: doc.entity.id, now });
   assert.equal(res.accepted, false);
@@ -372,10 +362,10 @@ test('ProfileBuilder refuses an entity without a UUID id, with role, or with ref
 });
 
 test('ParseAndValidateProfile returns the signed profile and codes a schema failure', () => {
-  const doc = readFileSync(join(fixtures, 'profiles/self-signed-profile.json'), 'utf8');
+  const doc = fixtureText('profiles/self-signed-profile.json');
   assert.equal(ParseAndValidateProfile(doc).profileVersion, '0.1.0');
   assert.equal(SchemaHooks.ProfileSchemaValidate, ValidateProfile);
-  const missingId = readFileSync(join(fixtures, 'profiles/rejected/entity-missing-id.json'));
+  const missingId = bytesOf(fixtureText('profiles/rejected/entity-missing-id.json'));
   assert.throws(
     () => ParseAndValidateProfile(missingId),
     (err: unknown) => (err as { code?: string }).code === ErrorCode.ProfileInvalid
@@ -549,7 +539,7 @@ test('a publisher-signed profile that carries entity.key is accepted as publishe
 
 test('a self-signed profile by a key the entry does not declare is not counted', () => {
   const impostor = NewEd25519Signer(ed25519Key(9));
-  const p = unsignedProfile(impostor.sign(Buffer.alloc(32))[0]);
+  const p = unsignedProfile(impostor.sign(filled(32))[0]);
   const signed = withSignatures(p, SignProfile(p, impostor, 'subject', ts));
   const res = AcceptProfile(signed, { entryId: aliceId, entryKey: subjectKid, now });
   assert.equal(!res.accepted && res.reason, 'no-counted-signer');
@@ -635,9 +625,9 @@ test('a profile dated more than five minutes ahead is refused', () => {
 });
 
 test('eip191: a wallet subject signs as did:pkh, and the entry key matches whatever its address case', () => {
-  const priv = Buffer.alloc(32, 7);
+  const priv = filled(32, 7);
   const wallet = NewEthereumSigner(priv, 1);
-  const kid = wallet.sign(Buffer.alloc(32))[0];
+  const kid = wallet.sign(filled(32))[0];
   const p = unsignedProfile(kid);
   const signed = withSignatures(p, SignProfile(p, wallet, 'subject', ts));
   const lower = `did:pkh:eip155:1:${kid.split(':')[4].toLowerCase()}`;

@@ -1,14 +1,35 @@
-import {
-  createPrivateKey,
-  createPublicKey,
-  sign as nodeSign,
-  verify as nodeVerify,
-} from 'node:crypto';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { bytesToHex } from '@noble/hashes/utils.js';
+import {
+  base64Decode,
+  base64urlEncode,
+  concatBytes,
+  hexDecode,
+  hexEncode,
+  textOf,
+  toRuntimeBytes,
+  utf8Encode,
+  type RuntimeBytes,
+} from '../bytes.js';
 import { CodedError, ErrNoSignatures, ErrSigInvalid, ErrUnsupportedAlg } from '../errors.js';
 import { payloadHashString, verifyPayloadHash, signingDigest } from './payload.js';
+import {
+  ed25519PublicKeyBytes,
+  ed25519PublicKeyFromSeed,
+  ed25519Seed,
+  ed25519Sign,
+  ed25519Verify,
+  type Ed25519PrivateKeyInput,
+  type Ed25519PublicKeyInput,
+} from './ed25519.js';
+
+export type {
+  Ed25519PrivateKeyInput,
+  Ed25519PublicKeyInput,
+  KeyDescriptorLike,
+  KeyObjectLike,
+} from './ed25519.js';
+export type { RuntimeBytes } from '../bytes.js';
 
 export { payloadHashString as PayloadHashString, verifyPayloadHash as VerifyPayloadHash };
 
@@ -62,8 +83,7 @@ type Verifier = {
   verifySignature(kid: string, sigBytes: Uint8Array, digest: Uint8Array): void;
 };
 type Signer = { alg(): string; sign(digest: Uint8Array): [string, Uint8Array] };
-type PrivateKeyLike = Parameters<typeof createPrivateKey>[0];
-type PublicKeyLike = Parameters<typeof createPublicKey>[0];
+type Raw = Uint8Array | string;
 type SignatureLike = { alg: string; kid: string; sig: string; payload_hash: string };
 
 const verifiers = new Map<string, Verifier>();
@@ -86,7 +106,7 @@ export function SupportedAlgorithms() {
 }
 
 export function SignMulti(
-  raw: Buffer | string,
+  raw: Raw,
   signer: Signer,
   role: string,
   ts: string,
@@ -102,60 +122,18 @@ export function SignMulti(
     ts,
     payload_hash,
     role,
-    sig: Buffer.from(sigBytes).toString('base64url'),
+    sig: base64urlEncode(sigBytes),
   };
 }
 
-function ensureBuffer(value: Buffer | Uint8Array | string) {
-  return Buffer.isBuffer(value) ? value : Buffer.from(value);
+const ethereumMessagePrefix = utf8Encode('\x19Ethereum Signed Message:\n32');
+
+export function Ed25519DIDKey(pub: Uint8Array) {
+  if (pub.length !== 32) throw new Error(`ed25519 public key must be 32 bytes, got ${pub.length}`);
+  return `${didKeyPrefix}z${encodeBase58btc(Uint8Array.from([0xed, 0x01, ...pub]))}`;
 }
 
-function ensurePrivateKey(key: PrivateKeyLike | { type?: string } | null | undefined) {
-  if (key && typeof key === 'object' && 'type' in key) {
-    return key;
-  }
-
-  if (typeof key === 'string') {
-    const raw = normalizePrivateKeyBytes(key);
-    return createPrivateKey({ key: raw, format: 'der', type: 'pkcs8' });
-  }
-
-  if (Buffer.isBuffer(key) || key instanceof Uint8Array) {
-    return createPrivateKey({ key: Buffer.from(key), format: 'der', type: 'pkcs8' });
-  }
-
-  return createPrivateKey(key as Parameters<typeof createPrivateKey>[0]);
-}
-
-function normalizePrivateKeyBytes(value: string) {
-  const trimmed = value.trim();
-  const base64Like = /^[A-Za-z0-9+/=_-]+$/.test(trimmed);
-  const hexLike = /^(0x)?[0-9a-fA-F]+$/.test(trimmed);
-
-  if (hexLike) {
-    const clean = trimmed.replace(/^0x/, '');
-    return Buffer.from(clean, 'hex');
-  }
-
-  if (base64Like) {
-    return Buffer.from(trimmed, 'base64');
-  }
-
-  throw new Error('invalid private key encoding');
-}
-
-function ed25519PublicKeyObjectFromRaw(raw: Buffer | Uint8Array) {
-  const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), ensureBuffer(raw)]);
-  return createPublicKey({ key: der, format: 'der', type: 'spki' });
-}
-
-export function Ed25519DIDKey(pub: Buffer | Uint8Array) {
-  const key = ensureBuffer(pub);
-  if (key.length !== 32) throw new Error(`ed25519 public key must be 32 bytes, got ${key.length}`);
-  return `${didKeyPrefix}z${encodeBase58btc(Buffer.from(Uint8Array.from([0xed, 0x01, ...key])))}`;
-}
-
-export function Ed25519PublicKeyFromDIDKey(kid: string) {
+export function Ed25519PublicKeyFromDIDKey(kid: string): RuntimeBytes {
   if (!String(kid).toLowerCase().startsWith(didKeyPrefix))
     throw new Error('kid must use did:key form');
   const multibase = String(kid).slice(didKeyPrefix.length);
@@ -163,7 +141,7 @@ export function Ed25519PublicKeyFromDIDKey(kid: string) {
   const data = decodeBase58btc(multibase.slice(1));
   if (data.length !== 34 || data[0] !== 0xed || data[1] !== 0x01)
     throw new Error('did:key is not ed25519-pub multicodec');
-  return data.subarray(2);
+  return toRuntimeBytes(data.subarray(2));
 }
 
 /**
@@ -171,7 +149,7 @@ export function Ed25519PublicKeyFromDIDKey(kid: string) {
  * The hash is taken over the ASCII of the lowercase hex string, not the address bytes.
  */
 function eip55Checksum(lowerHex: string) {
-  const hash = bytesToHex(keccak_256(Buffer.from(lowerHex, 'ascii')));
+  const hash = hexEncode(keccak_256(utf8Encode(lowerHex)));
   let out = '0x';
   for (let i = 0; i < lowerHex.length; i++) {
     out += parseInt(hash[i], 16) >= 8 ? lowerHex[i].toUpperCase() : lowerHex[i];
@@ -221,12 +199,12 @@ class Ed25519Verifier {
     return AlgEd25519;
   }
   verifySignature(kid: string, sigBytes: Uint8Array, digest: Uint8Array) {
-    const pub = ed25519PublicKeyObjectFromRaw(Ed25519PublicKeyFromDIDKey(kid));
+    const pub = Ed25519PublicKeyFromDIDKey(kid);
     if (sigBytes.length !== 64)
       throw new Error(
         `${ErrSigInvalid.message}: ed25519 signature must be 64 bytes, got ${sigBytes.length}`
       );
-    if (!nodeVerify(null, digest, pub, sigBytes)) throw ErrSigInvalid;
+    if (!ed25519Verify(sigBytes, digest, pub)) throw ErrSigInvalid;
   }
 }
 
@@ -240,9 +218,7 @@ class Eip191Verifier {
       throw new Error(
         `${ErrSigInvalid.message}: ethereum signature must be 65 bytes, got ${sigBytes.length}`
       );
-    const msg = keccak_256(
-      Buffer.concat([Buffer.from('\x19Ethereum Signed Message:\n32'), Buffer.from(digest)])
-    );
+    const msg = keccak_256(concatBytes(ethereumMessagePrefix, digest));
     // Wallets (personal_sign / eth_sign, e.g. MetaMask) and dp1-go encode signatures
     // as the Ethereum-standard `r(32) || s(32) || v(1)`; noble's `recoverPublicKey`
     // helper instead expects its own "recovered" layout with the recovery byte first,
@@ -253,7 +229,7 @@ class Eip191Verifier {
       recovery
     );
     const recoveredPub = sig.recoverPublicKey(msg).toBytes(false);
-    const recovered = `0x${bytesToHex(keccak_256(recoveredPub.subarray(1)).subarray(-20))}`;
+    const recovered = `0x${hexEncode(keccak_256(recoveredPub.subarray(1)).subarray(-20))}`;
     if (recovered.toLowerCase() !== addr.toLowerCase()) throw ErrSigInvalid;
   }
 }
@@ -285,29 +261,22 @@ function ensureDefaultVerifiers() {
   defaultsRegistered = true;
 }
 
-export function NewEd25519Signer(
-  privateKey: PrivateKeyLike | { type?: string } | null | undefined
-) {
-  const key = ensurePrivateKey(privateKey);
+export function NewEd25519Signer(privateKey: Ed25519PrivateKeyInput) {
+  const seed = ed25519Seed(privateKey);
   return {
     alg: () => AlgEd25519,
-    sign: (digest: Uint8Array): [string, Uint8Array] => {
-      const sig = nodeSign(null, digest, key as Parameters<typeof nodeSign>[2]);
-      const publicKey = createPublicKey(key as Parameters<typeof createPublicKey>[0])
-        .export({ format: 'der', type: 'spki' })
-        .subarray(-32);
-      return [Ed25519DIDKey(publicKey), sig];
-    },
+    sign: (digest: Uint8Array): [string, RuntimeBytes] => [
+      Ed25519DIDKey(ed25519PublicKeyFromSeed(seed)),
+      toRuntimeBytes(ed25519Sign(digest, seed)),
+    ],
   };
 }
 
-export function NewEthereumSigner(privateKey: Uint8Array | Buffer | string, chainID: number) {
+export function NewEthereumSigner(privateKey: Uint8Array | string, chainID: number) {
   return {
     alg: () => AlgEIP191,
-    sign: (digest: Uint8Array): [string, Uint8Array] => {
-      const msg = keccak_256(
-        Buffer.concat([Buffer.from('\x19Ethereum Signed Message:\n32'), Buffer.from(digest)])
-      );
+    sign: (digest: Uint8Array): [string, RuntimeBytes] => {
+      const msg = keccak_256(concatBytes(ethereumMessagePrefix, digest));
       const recoveredFormat = secp256k1.sign(
         msg,
         privateKey as Parameters<typeof secp256k1.sign>[1],
@@ -323,15 +292,15 @@ export function NewEthereumSigner(privateKey: Uint8Array | Buffer | string, chai
         privateKey as Parameters<typeof secp256k1.getPublicKey>[0],
         false
       );
-      const addr = `0x${bytesToHex(keccak_256(pub.subarray(1)).subarray(-20))}`;
-      return [EthereumAddressToDIDPKH(addr, chainID), Buffer.from(sig)];
+      const addr = `0x${hexEncode(keccak_256(pub.subarray(1)).subarray(-20))}`;
+      return [EthereumAddressToDIDPKH(addr, chainID), toRuntimeBytes(sig)];
     },
   };
 }
 
 export async function SignMultiEd25519(
-  raw: Buffer | string,
-  privateKey: PrivateKeyLike | { type?: string } | null | undefined,
+  raw: Raw,
+  privateKey: Ed25519PrivateKeyInput,
   role: string,
   ts: string,
   kid?: string,
@@ -346,8 +315,8 @@ export async function SignMultiEd25519(
 }
 
 export async function SignMultiEIP191(
-  raw: Buffer | string,
-  privateKey: Uint8Array | Buffer | string,
+  raw: Raw,
+  privateKey: Uint8Array | string,
   chainID: number,
   role: string,
   ts: string,
@@ -356,63 +325,53 @@ export async function SignMultiEIP191(
   return SignMulti(raw, NewEthereumSigner(privateKey, chainID), role, ts, kind);
 }
 
-export function SignLegacyEd25519(
-  raw: Buffer | string,
-  privateKey: PrivateKeyLike | { type?: string } | null | undefined
-) {
-  const key = ensurePrivateKey(privateKey);
-  return `ed25519:${nodeSign(null, signingDigest(raw), key as Parameters<typeof nodeSign>[2]).toString('hex')}`;
+export function SignLegacyEd25519(raw: Raw, privateKey: Ed25519PrivateKeyInput) {
+  return `ed25519:${hexEncode(ed25519Sign(signingDigest(raw), ed25519Seed(privateKey)))}`;
 }
 
-export function VerifyLegacyEd25519(
-  raw: Buffer | string,
-  legacySig: string,
-  pub: PublicKeyLike | Uint8Array | Buffer | string
-) {
+export function VerifyLegacyEd25519(raw: Raw, legacySig: string, pub: Ed25519PublicKeyInput) {
   if (!legacySig) throw new Error(`${ErrSigInvalid.message}: empty legacy signature`);
   if (!legacySig.startsWith('ed25519:'))
     throw new Error(`${ErrSigInvalid.message}: expected prefix "ed25519:"`);
   const bytes = decodeLegacySignatureBytes(legacySig.slice(8));
   if (bytes.length !== 64)
     throw new Error(`${ErrSigInvalid.message}: bad signature length ${bytes.length}`);
-  if (!nodeVerify(null, signingDigest(raw), pub as Parameters<typeof nodeVerify>[2], bytes))
-    throw ErrSigInvalid;
+  if (!ed25519Verify(bytes, signingDigest(raw), ed25519PublicKeyBytes(pub))) throw ErrSigInvalid;
 }
 
 function decodeLegacySignatureBytes(encoded: string) {
   const trimmed = encoded.trim();
   const hex = trimmed.startsWith('0x') || trimmed.startsWith('0X') ? trimmed.slice(2) : trimmed;
   if (!/^[0-9a-fA-F]+$/.test(hex) || hex.length % 2 !== 0) {
-    return Buffer.alloc(0);
+    return new Uint8Array(0);
   }
-  return Buffer.from(hex, 'hex');
+  return hexDecode(hex);
 }
 
 export function VerifyMultiSignature(
-  raw: Buffer | string,
+  raw: Raw,
   sig: SignatureLike,
-  publicKey?: PublicKeyLike | Uint8Array | Buffer | string
+  publicKey?: Ed25519PublicKeyInput
 ) {
   verifyPayloadHash(raw, sig.payload_hash);
   const digest = signingDigest(raw);
   const verifier = GetVerifier(sig.alg);
-  const sigBytes = Buffer.from(sig.sig, 'base64url');
+  const sigBytes = base64Decode(sig.sig);
   if (sig.alg === AlgEd25519 && publicKey) {
-    if (!nodeVerify(null, digest, publicKey as Parameters<typeof nodeVerify>[2], sigBytes))
-      throw ErrSigInvalid;
+    if (!ed25519Verify(sigBytes, digest, ed25519PublicKeyBytes(publicKey))) throw ErrSigInvalid;
     return true;
   }
   return verifier.verifySignature(sig.kid, sigBytes, digest);
 }
 
-export function VerifyMultiEd25519(raw: Buffer | string, sig: SignatureLike) {
+export function VerifyMultiEd25519(raw: Raw, sig: SignatureLike) {
   if (String(sig.alg).toLowerCase() !== AlgEd25519)
     throw new CodedError(ErrUnsupportedAlg.message, `"${sig.alg}"`);
   return VerifyMultiSignature(raw, sig);
 }
 
 function decodeBase58btc(input: string) {
-  if (!input) return Buffer.alloc(0);
+  if (!input) return new Uint8Array(0);
 
   let value = 0n;
   for (const char of input) {
@@ -435,11 +394,10 @@ function decodeBase58btc(input: string) {
     leadingZeros++;
   }
 
-  return Buffer.from([...new Array(leadingZeros).fill(0), ...bytes]);
+  return Uint8Array.from([...new Array(leadingZeros).fill(0), ...bytes]);
 }
 
-function encodeBase58btc(input: Buffer | Uint8Array) {
-  const bytes = Buffer.from(input);
+function encodeBase58btc(bytes: Uint8Array) {
   if (bytes.length === 0) return '';
 
   let value = 0n;
@@ -494,8 +452,8 @@ function canonicalKid(kid: unknown) {
   }
 }
 
-export function VerifyMultiSignaturesJSON(raw: Buffer | string, policy?: VerifyPolicy) {
-  const envelope = JSON.parse(Buffer.isBuffer(raw) ? raw.toString('utf8') : String(raw));
+export function VerifyMultiSignaturesJSON(raw: Raw, policy?: VerifyPolicy) {
+  const envelope = JSON.parse(textOf(raw));
   if (!Array.isArray(envelope.signatures) || envelope.signatures.length === 0)
     throw ErrNoSignatures;
   const trusted = policy?.trustedKids ? new Set([...policy.trustedKids].map(canonicalKid)) : null;
@@ -524,7 +482,7 @@ export function VerifyMultiSignaturesJSON(raw: Buffer | string, policy?: VerifyP
   return [failed.length === 0, failed.length ? failed : null, null] as const;
 }
 
-export function VerifyPlaylistSignatures(raw: Buffer | string, policy?: VerifyPolicy) {
+export function VerifyPlaylistSignatures(raw: Raw, policy?: VerifyPolicy) {
   return VerifyMultiSignaturesJSON(raw, policy);
 }
 /**
@@ -534,10 +492,10 @@ export function VerifyPlaylistSignatures(raw: Buffer | string, policy?: VerifyPo
  * (`ChannelBuilder`, `ValidateChannel`, `VerifyChannelSignatures`). Retained for
  * backward compatibility and dp1-go parity; scheduled for removal in the next major.
  */
-export function VerifyPlaylistGroupSignatures(raw: Buffer | string) {
+export function VerifyPlaylistGroupSignatures(raw: Raw) {
   return VerifyMultiSignaturesJSON(raw);
 }
-export function VerifyChannelSignatures(raw: Buffer | string, policy?: VerifyPolicy) {
+export function VerifyChannelSignatures(raw: Raw, policy?: VerifyPolicy) {
   return VerifyMultiSignaturesJSON(raw, policy);
 }
 
@@ -546,7 +504,7 @@ export const verifyPlaylistSignature = VerifyLegacyEd25519;
 
 export async function verifyPlaylist(
   playlist: Record<string, unknown>,
-  publicKey: PublicKeyLike | Uint8Array | Buffer | string
+  publicKey: Ed25519PublicKeyInput
 ) {
   if (!playlist || typeof playlist !== 'object') {
     throw new Error('playlist must be an object');
@@ -554,7 +512,7 @@ export async function verifyPlaylist(
 
   if (Array.isArray((playlist as { signatures?: unknown[] }).signatures)) {
     const verifyFn = VerifyPlaylistSignatures;
-    const [ok] = verifyFn(Buffer.from(JSON.stringify(playlist)));
+    const [ok] = verifyFn(JSON.stringify(playlist));
     return ok;
   }
 
@@ -569,6 +527,6 @@ export async function verifyPlaylist(
   const rawPlaylist = { ...playlist };
   delete rawPlaylist.signature;
   delete rawPlaylist.signatures;
-  VerifyLegacyEd25519(Buffer.from(JSON.stringify(rawPlaylist)), legacySig, publicKey);
+  VerifyLegacyEd25519(JSON.stringify(rawPlaylist), legacySig, publicKey);
   return true;
 }

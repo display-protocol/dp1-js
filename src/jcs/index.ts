@@ -1,3 +1,5 @@
+import { textOf, toRuntimeBytes, utf8Encode, type RuntimeBytes } from '../bytes.js';
+
 function escapeString(value: string) {
   return JSON.stringify(value);
 }
@@ -21,7 +23,15 @@ function canonicalize(value: unknown): string {
   throw new Error(`dp1: unsupported JSON value type: ${typeof value}`);
 }
 
-export function transform(input: Buffer | string) {
-  const text = Buffer.isBuffer(input) ? input.toString('utf8') : String(input);
-  return Buffer.from(canonicalize(JSON.parse(text)), 'utf8');
+/** RFC 8785 canonical form of a JSON document, as UTF-8 bytes. */
+export function canonicalBytes(input: Uint8Array | string): Uint8Array {
+  return utf8Encode(canonicalize(JSON.parse(textOf(input))));
+}
+
+/**
+ * RFC 8785 canonical form of a JSON document. Returns a `Buffer` where the runtime has one
+ * (Node), a `Uint8Array` elsewhere; the bytes are the same.
+ */
+export function transform(input: Uint8Array | string): RuntimeBytes {
+  return toRuntimeBytes(canonicalBytes(input));
 }

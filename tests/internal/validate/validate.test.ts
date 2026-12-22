@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { bytesOf } from '../../support/bytes.js';
 import {
   Playlist,
   PlaylistWithPlaylistsExtension,
@@ -15,35 +16,35 @@ import { ErrValidation } from '../../../src/errors.js';
 test('Validators_minimalValid', () => {
   assert.doesNotThrow(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
   assert.doesNotThrow(() =>
     PlaylistGroup(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","title":"g","playlists":["https://p"],"created":"2025-01-01T00:00:00Z","signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","role":"feed","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
   assert.doesNotThrow(() =>
     RefManifest(
-      Buffer.from('{"refVersion":"0.1.0","id":"r","created":"2025-01-01T00:00:00Z","locale":"en"}')
+      bytesOf('{"refVersion":"0.1.0","id":"r","created":"2025-01-01T00:00:00Z","locale":"en"}')
     )
   );
   assert.doesNotThrow(() =>
     ChannelsExtension(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","slug":"s","title":"c","version":"1.0.0","created":"2025-01-01T00:00:00Z","playlists":["https://p"],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
-  assert.doesNotThrow(() => PlaylistsExtensionFragment(Buffer.from('{"summary":"x"}')));
-  assert.doesNotThrow(() => PlaylistItem(Buffer.from('{"source":"https://example.com/a"}')));
+  assert.doesNotThrow(() => PlaylistsExtensionFragment(bytesOf('{"summary":"x"}')));
+  assert.doesNotThrow(() => PlaylistItem(bytesOf('{"source":"https://example.com/a"}')));
   assert.doesNotThrow(() =>
     PlaylistWithPlaylistsExtension(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}],"summary":"x","signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
@@ -52,11 +53,11 @@ test('Validators_minimalValid', () => {
 
 test('Playlist_MissingSignature', () => {
   assert.throws(() =>
-    Playlist(Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'))
+    Playlist(bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'))
   );
   // Default requireSignatures is true (same as omitting the option).
   assert.throws(() =>
-    Playlist(Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'), {
+    Playlist(bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'), {
       requireSignatures: true,
     })
   );
@@ -64,7 +65,7 @@ test('Playlist_MissingSignature', () => {
 
 test('Playlist_requireSignaturesFalse_acceptsUnsignedValid', () => {
   assert.doesNotThrow(() =>
-    Playlist(Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'), {
+    Playlist(bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'), {
       requireSignatures: false,
     })
   );
@@ -72,18 +73,18 @@ test('Playlist_requireSignaturesFalse_acceptsUnsignedValid', () => {
 
 test('Playlist_requireSignaturesFalse_stillEnforcesSchema', () => {
   assert.throws(() =>
-    Playlist(Buffer.from('{"dpVersion":"1.1.0","title":"","items":[{"source":"https://a"}]}'), {
+    Playlist(bytesOf('{"dpVersion":"1.1.0","title":"","items":[{"source":"https://a"}]}'), {
       requireSignatures: false,
     })
   );
   assert.throws(() =>
-    Playlist(Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[]}'), {
+    Playlist(bytesOf('{"dpVersion":"1.1.0","title":"x","items":[]}'), {
       requireSignatures: false,
     })
   );
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a","license":"invalid"}]}'
       ),
       { requireSignatures: false }
@@ -94,7 +95,7 @@ test('Playlist_requireSignaturesFalse_stillEnforcesSchema', () => {
 test('Playlist_requireSignaturesFalse_acceptsSignedDocs', () => {
   assert.doesNotThrow(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       ),
       { requireSignatures: false }
@@ -105,7 +106,7 @@ test('Playlist_requireSignaturesFalse_acceptsSignedDocs', () => {
 test('PlaylistGroup_MissingSignature', () => {
   assert.throws(() =>
     PlaylistGroup(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","title":"g","playlists":["https://p"],"created":"2025-01-01T00:00:00Z"}'
       )
     )
@@ -115,7 +116,7 @@ test('PlaylistGroup_MissingSignature', () => {
 test('PlaylistGroup_requireSignaturesFalse_acceptsUnsignedValid', () => {
   assert.doesNotThrow(() =>
     PlaylistGroup(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","title":"g","playlists":["https://p"],"created":"2025-01-01T00:00:00Z"}'
       ),
       { requireSignatures: false }
@@ -126,7 +127,7 @@ test('PlaylistGroup_requireSignaturesFalse_acceptsUnsignedValid', () => {
 test('PlaylistGroup_requireSignaturesFalse_stillEnforcesSchema', () => {
   assert.throws(() =>
     PlaylistGroup(
-      Buffer.from(
+      bytesOf(
         '{"id":"not-uuid","title":"g","playlists":["https://p"],"created":"2025-01-01T00:00:00Z"}'
       ),
       { requireSignatures: false }
@@ -137,7 +138,7 @@ test('PlaylistGroup_requireSignaturesFalse_stillEnforcesSchema', () => {
 test('ChannelsExtension_MissingSignature', () => {
   assert.throws(() =>
     ChannelsExtension(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","slug":"s","title":"c","version":"1.0.0","created":"2025-01-01T00:00:00Z","playlists":["https://p"]}'
       )
     )
@@ -147,7 +148,7 @@ test('ChannelsExtension_MissingSignature', () => {
 test('ChannelsExtension_requireSignaturesFalse_acceptsUnsignedValid', () => {
   assert.doesNotThrow(() =>
     ChannelsExtension(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","slug":"s","title":"c","version":"1.0.0","created":"2025-01-01T00:00:00Z","playlists":["https://p"]}'
       ),
       { requireSignatures: false }
@@ -158,7 +159,7 @@ test('ChannelsExtension_requireSignaturesFalse_acceptsUnsignedValid', () => {
 test('ChannelsExtension_requireSignaturesFalse_stillEnforcesSchema', () => {
   assert.throws(() =>
     ChannelsExtension(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","slug":"bad slug","title":"c","version":"1.0.0","created":"2025-01-01T00:00:00Z","playlists":["https://p"]}'
       ),
       { requireSignatures: false }
@@ -191,35 +192,35 @@ test('PlaylistWithPlaylistsExtension_requireSignaturesFalse_acceptsUnsignedWithS
 test('Playlist_validationFailures', () => {
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"title":"x","items":[{"source":"https://a"}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"","items":[{"source":"https://a"}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.0","title":"x","items":[{"source":"https://a"}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[{}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
@@ -229,14 +230,14 @@ test('Playlist_validationFailures', () => {
 test('PlaylistGroup_validationFailures', () => {
   assert.throws(() =>
     PlaylistGroup(
-      Buffer.from(
+      bytesOf(
         '{"title":"g","playlists":["https://p"],"created":"2025-01-01T00:00:00Z","signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","role":"feed","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
   );
   assert.throws(() =>
     PlaylistGroup(
-      Buffer.from(
+      bytesOf(
         '{"id":"not-uuid","title":"g","playlists":["https://p"],"created":"2025-01-01T00:00:00Z","signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","role":"feed","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
@@ -245,11 +246,11 @@ test('PlaylistGroup_validationFailures', () => {
 
 test('RefManifest_validationFailures', () => {
   assert.throws(() =>
-    RefManifest(Buffer.from('{"id":"r","created":"2025-01-01T00:00:00Z","locale":"en"}'))
+    RefManifest(bytesOf('{"id":"r","created":"2025-01-01T00:00:00Z","locale":"en"}'))
   );
   assert.throws(() =>
     RefManifest(
-      Buffer.from('{"refVersion":"0.1","id":"r","created":"2025-01-01T00:00:00Z","locale":"en"}')
+      bytesOf('{"refVersion":"0.1","id":"r","created":"2025-01-01T00:00:00Z","locale":"en"}')
     )
   );
 });
@@ -257,7 +258,7 @@ test('RefManifest_validationFailures', () => {
 test('ChannelsExtension_validationFailures', () => {
   assert.throws(() =>
     ChannelsExtension(
-      Buffer.from(
+      bytesOf(
         '{"id":"x","slug":"bad slug","title":"c","version":"1.0.0","created":"2025-01-01T00:00:00Z","playlists":["https://p"],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
@@ -267,7 +268,7 @@ test('ChannelsExtension_validationFailures', () => {
 test('ChannelsExtension_acceptsPublisherRole', () => {
   assert.doesNotThrow(() =>
     ChannelsExtension(
-      Buffer.from(
+      bytesOf(
         '{"id":"385f79b6-a45f-4c1c-8080-e93a192adccc","slug":"s","title":"c","version":"1.0.0","created":"2025-01-01T00:00:00Z","playlists":["https://p"],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"publisher","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
@@ -277,7 +278,7 @@ test('ChannelsExtension_acceptsPublisherRole', () => {
 test('Playlist_rejectsInvalidLicenseMode', () => {
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a","license":"invalid"}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
@@ -287,7 +288,7 @@ test('Playlist_rejectsInvalidLicenseMode', () => {
 test('Playlist_rejectsProvenanceWithoutType', () => {
   assert.throws(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a","provenance":{"contract":{"chain":"evm"}}}],"signatures":[{"alg":"ed25519","kid":"did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","role":"curator","sig":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]}'
       )
     )
@@ -304,7 +305,7 @@ const sampleSignature = {
 };
 
 function signedPlaylist(doc: Record<string, unknown>) {
-  return Buffer.from(JSON.stringify({ ...doc, signatures: [sampleSignature] }));
+  return bytesOf(JSON.stringify({ ...doc, signatures: [sampleSignature] }));
 }
 
 test('Playlist_acceptsLicenseModes', () => {
@@ -353,7 +354,7 @@ test('Playlist_rejectsProvenanceOnChainWithoutContract', () => {
 test('Playlist_acceptsLegacySignatureField', () => {
   assert.doesNotThrow(() =>
     Playlist(
-      Buffer.from(
+      bytesOf(
         '{"dpVersion":"1.0.0","title":"x","items":[{"source":"https://a"}],"signature":"ed25519:ab"}'
       )
     )
@@ -375,7 +376,7 @@ test('Playlist_rejectsInvalidReproSeed', () => {
 test('RefManifest_acceptsMetadataWithThumbnail', () => {
   assert.doesNotThrow(() =>
     RefManifest(
-      Buffer.from(
+      bytesOf(
         '{"refVersion":"0.1.0","id":"r","created":"2025-01-01T00:00:00Z","locale":"en","metadata":{"title":"Work","thumbnails":{"default":{"uri":"https://example.com/t.jpg","w":320,"h":180}}}}'
       )
     )
@@ -385,7 +386,7 @@ test('RefManifest_acceptsMetadataWithThumbnail', () => {
 test('RefManifest_acceptsThumbnailWithoutDimensions', () => {
   assert.doesNotThrow(() =>
     RefManifest(
-      Buffer.from(
+      bytesOf(
         '{"refVersion":"0.1.0","id":"r","created":"2025-01-01T00:00:00Z","locale":"en","metadata":{"thumbnails":{"default":{"uri":"https://example.com/t.jpg"}}}}'
       )
     )
@@ -395,7 +396,7 @@ test('RefManifest_acceptsThumbnailWithoutDimensions', () => {
 test('RefManifest_rejectsThumbnailMissingUri', () => {
   assert.throws(() =>
     RefManifest(
-      Buffer.from(
+      bytesOf(
         '{"refVersion":"0.1.0","id":"r","created":"2025-01-01T00:00:00Z","locale":"en","metadata":{"thumbnails":{"default":{"w":320,"h":180}}}}'
       )
     )
@@ -405,7 +406,7 @@ test('RefManifest_rejectsThumbnailMissingUri', () => {
 test('RefManifest_rejectsNonPositiveThumbnailDimensions', () => {
   assert.throws(() =>
     RefManifest(
-      Buffer.from(
+      bytesOf(
         '{"refVersion":"0.1.0","id":"r","created":"2025-01-01T00:00:00Z","locale":"en","metadata":{"thumbnails":{"default":{"uri":"https://example.com/t.jpg","w":0,"h":180}}}}'
       )
     )
@@ -413,13 +414,13 @@ test('RefManifest_rejectsNonPositiveThumbnailDimensions', () => {
 });
 
 test('PlaylistsExtensionFragment_validationFailures', () => {
-  assert.throws(() => PlaylistsExtensionFragment(Buffer.from('{"summary":""}')));
+  assert.throws(() => PlaylistsExtensionFragment(bytesOf('{"summary":""}')));
 });
 
 test('PlaylistItem_OK_and_invalid', () => {
-  assert.doesNotThrow(() => PlaylistItem(Buffer.from('{"source":"https://example.com/a"}')));
+  assert.doesNotThrow(() => PlaylistItem(bytesOf('{"source":"https://example.com/a"}')));
   assert.throws(
-    () => PlaylistItem(Buffer.from('{}')),
+    () => PlaylistItem(bytesOf('{}')),
     err => {
       if (!(err instanceof Error)) return false;
       const details = (err as { details?: unknown }).details;
@@ -437,20 +438,20 @@ test('PlaylistItem_OK_and_invalid', () => {
 
 test('PlaylistItemWithPlaylistsExtension_OK_and_displayAt', () => {
   assert.doesNotThrow(() =>
-    PlaylistItemWithPlaylistsExtension(Buffer.from('{"source":"https://example.com/a"}'))
+    PlaylistItemWithPlaylistsExtension(bytesOf('{"source":"https://example.com/a"}'))
   );
   assert.doesNotThrow(() =>
     PlaylistItemWithPlaylistsExtension(
-      Buffer.from('{"source":"https://example.com/a","displayAt":"2026-07-21T00:00:00Z"}')
+      bytesOf('{"source":"https://example.com/a","displayAt":"2026-07-21T00:00:00Z"}')
     )
   );
   assert.doesNotThrow(() =>
     PlaylistItemWithPlaylistsExtension(
-      Buffer.from('{"source":"https://example.com/a","displayAt":"2026-07-21T00:00:00"}')
+      bytesOf('{"source":"https://example.com/a","displayAt":"2026-07-21T00:00:00"}')
     )
   );
   assert.throws(
-    () => PlaylistItemWithPlaylistsExtension(Buffer.from('{}')),
+    () => PlaylistItemWithPlaylistsExtension(bytesOf('{}')),
     err => {
       return err instanceof Error && err.cause === ErrValidation;
     }
@@ -458,35 +459,35 @@ test('PlaylistItemWithPlaylistsExtension_OK_and_displayAt', () => {
   assert.throws(
     () =>
       PlaylistItemWithPlaylistsExtension(
-        Buffer.from('{"source":"https://example.com/a","displayAt":null}')
+        bytesOf('{"source":"https://example.com/a","displayAt":null}')
       ),
     err => err instanceof Error && err.cause === ErrValidation
   );
   assert.throws(
     () =>
       PlaylistItemWithPlaylistsExtension(
-        Buffer.from('{"source":"https://example.com/a","displayAt":""}')
+        bytesOf('{"source":"https://example.com/a","displayAt":""}')
       ),
     err => err instanceof Error && err.cause === ErrValidation
   );
   assert.throws(
     () =>
       PlaylistItemWithPlaylistsExtension(
-        Buffer.from('{"source":"https://example.com/a","displayAt":"not-a-date"}')
+        bytesOf('{"source":"https://example.com/a","displayAt":"not-a-date"}')
       ),
     err => err instanceof Error && err.cause === ErrValidation
   );
   assert.throws(
     () =>
       PlaylistItemWithPlaylistsExtension(
-        Buffer.from('{"source":"https://example.com/a","displayAt":"2026-07-21"}')
+        bytesOf('{"source":"https://example.com/a","displayAt":"2026-07-21"}')
       ),
     err => err instanceof Error && err.cause === ErrValidation
   );
   assert.throws(
     () =>
       PlaylistItemWithPlaylistsExtension(
-        Buffer.from('{"source":"https://example.com/a","displayAt":123}')
+        bytesOf('{"source":"https://example.com/a","displayAt":123}')
       ),
     err => err instanceof Error && err.cause === ErrValidation
   );
@@ -540,7 +541,7 @@ test('PlaylistItemWithPlaylistsExtension_enforcesInlineManifest', () => {
   // schema, so a nested manifest is checked on this path too (display-protocol/dp1#45).
   assert.doesNotThrow(() =>
     PlaylistItemWithPlaylistsExtension(
-      Buffer.from(JSON.stringify({ source: 'https://a', inlineManifest: sampleManifest }))
+      bytesOf(JSON.stringify({ source: 'https://a', inlineManifest: sampleManifest }))
     )
   );
   for (const manifest of [
@@ -554,7 +555,7 @@ test('PlaylistItemWithPlaylistsExtension_enforcesInlineManifest', () => {
     assert.throws(
       () =>
         PlaylistItemWithPlaylistsExtension(
-          Buffer.from(JSON.stringify({ source: 'https://a', inlineManifest: manifest }))
+          bytesOf(JSON.stringify({ source: 'https://a', inlineManifest: manifest }))
         ),
       err => err instanceof Error && err.cause === ErrValidation,
       JSON.stringify(manifest)
@@ -565,7 +566,7 @@ test('PlaylistItemWithPlaylistsExtension_enforcesInlineManifest', () => {
 test('RefManifest_i18nTakesLocalizedMetadata', () => {
   assert.doesNotThrow(() =>
     RefManifest(
-      Buffer.from(
+      bytesOf(
         JSON.stringify({
           ...sampleManifest,
           i18n: { fr: { title: 'Œuvre', description: 'Une description', creditLine: 'Crédit' } },
@@ -574,6 +575,6 @@ test('RefManifest_i18nTakesLocalizedMetadata', () => {
     )
   );
   assert.throws(() =>
-    RefManifest(Buffer.from(JSON.stringify({ ...sampleManifest, i18n: { fr: { title: 42 } } })))
+    RefManifest(bytesOf(JSON.stringify({ ...sampleManifest, i18n: { fr: { title: 42 } } })))
   );
 });

@@ -1,6 +1,5 @@
-import { lookup as dnsLookup } from 'node:dns/promises';
-import { isIP } from 'node:net';
-import { Buffer } from 'node:buffer';
+import { utf8Decode, utf8Encode } from '../bytes.js';
+import { nodeBuiltinAsync } from '../runtime.js';
 import { PlaylistByFields } from '../validate/playlist-by-fields.js';
 import type { RequireSignaturesOptions } from '../validate/index.js';
 import { PlaylistItemWithPlaylistsAndContentRatingExtensions } from '../validate/index.js';
@@ -177,8 +176,35 @@ function endpointIPAllowedProduction(addr: NetAddressLike) {
   return false;
 }
 
+type DNSPromisesLike = {
+  lookup(host: string, options: { all: true }): Promise<NetAddressLike[]>;
+};
+
+/**
+ * Literal-address family of a WHATWG `URL.hostname` with any brackets removed: 4, 6, or 0 for a
+ * name. The URL parser has already normalized the host — an IPv6 literal is the only host that
+ * can contain a colon, and every IPv4 spelling is rewritten to dotted decimal — so this needs
+ * none of `net.isIP`'s parsing.
+ */
+function hostIPFamily(host: string): 0 | 4 | 6 {
+  if (host.includes(':')) return 6;
+  const parts = host.split('.');
+  if (parts.length === 4 && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255))
+    return 4;
+  return 0;
+}
+
+/**
+ * Refuse a host name that resolves to a non-public address. This needs the system resolver,
+ * which only Node-like runtimes have. A browser or a Worker has none and no way to learn the
+ * address `fetch` will connect to, so there the check cannot run and the request is governed by
+ * the platform's own network rules; the scheme, user-info, fragment and literal-address checks
+ * above still apply everywhere.
+ */
 async function validateDNSHostProduction(_ctx: unknown, host: string) {
-  const addrs = await dnsLookup(host, { all: true });
+  const dns = await nodeBuiltinAsync<DNSPromisesLike>('node:dns/promises');
+  if (typeof dns?.lookup !== 'function') return;
+  const addrs = await dns.lookup(host, { all: true });
   if (!addrs.length)
     throw new Error(`${ErrDynamicQueryEndpointPolicy.message}: host has no addresses`);
   for (const ip of addrs) {
@@ -209,8 +235,9 @@ async function validateDynamicQueryRequestURL(
   if (allowInsecure) return;
   const host =
     u.hostname.startsWith('[') && u.hostname.endsWith(']') ? u.hostname.slice(1, -1) : u.hostname;
-  if (isIP(host)) {
-    if (!endpointIPAllowedProduction({ address: host, family: isIP(host) })) {
+  const family = hostIPFamily(host);
+  if (family) {
+    if (!endpointIPAllowedProduction({ address: host, family })) {
       throw new Error(`${ErrDynamicQueryEndpointPolicy.message}: non-public endpoint address`);
     }
     return;
@@ -285,7 +312,7 @@ async function fetchDynamicQueryResponseBody(
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`${ErrDynamicQueryHTTP.message}: ${message}`);
   }
-  const body = Buffer.from(await response.arrayBuffer());
+  const body = new Uint8Array(await response.arrayBuffer());
   if (!response.ok) throw new Error(`${ErrDynamicQueryHTTP.message}: status ${response.status}`);
   return body;
 }
@@ -302,8 +329,8 @@ function jsonAtDotPath(root: unknown, path: string) {
   return cur;
 }
 
-function graphqlPayload(body: Buffer) {
-  const env = JSON.parse(Buffer.from(body).toString('utf8')) as {
+function graphqlPayload(body: Uint8Array) {
+  const env = JSON.parse(utf8Decode(body)) as {
     errors?: Array<{ message?: string }>;
     data?: unknown;
   };
@@ -315,23 +342,23 @@ function graphqlPayload(body: Buffer) {
 }
 
 function extractDynamicItems(
-  body: Buffer,
+  body: Uint8Array,
   profile: string,
   rm: { ItemsPath?: string; itemsPath?: string } | undefined
 ) {
-  const root = JSON.parse(Buffer.from(body).toString('utf8'));
+  const root = JSON.parse(utf8Decode(body));
   if (profile === ProfileGraphQLV1) graphqlPayload(body);
   const itemsPath = rm?.ItemsPath || rm?.itemsPath;
   if (!itemsPath) throw new Error(`${ErrDynamicQueryResponse.message}: missing itemsPath`);
   const at = jsonAtDotPath(root, itemsPath);
   if (!Array.isArray(at))
     throw new Error(`${ErrDynamicQueryResponse.message}: itemsPath "${itemsPath}" is not an array`);
-  return at.map(el => Buffer.from(JSON.stringify(el)));
+  return at.map(el => utf8Encode(JSON.stringify(el)));
 }
 
-function applyItemMap(raw: Buffer, itemMap: Record<string, string> = {}) {
+function applyItemMap(raw: Uint8Array, itemMap: Record<string, string> = {}) {
   if (!itemMap || !Object.keys(itemMap).length) return raw;
-  const obj = JSON.parse(Buffer.from(raw).toString('utf8'));
+  const obj = JSON.parse(utf8Decode(raw));
   const out = { ...obj };
   for (const [dpKey, idxKey] of Object.entries(itemMap)) {
     if (idxKey in obj) {
@@ -339,7 +366,7 @@ function applyItemMap(raw: Buffer, itemMap: Record<string, string> = {}) {
       if (idxKey !== dpKey) delete out[idxKey];
     }
   }
-  return Buffer.from(JSON.stringify(out));
+  return utf8Encode(JSON.stringify(out));
 }
 
 function warnInvalidItem(error: Error, index: number) {
@@ -352,7 +379,7 @@ function warnInvalidItem(error: Error, index: number) {
  * (playlists extension §4.6.2).
  */
 function playlistItemsFromDynamicQueryBody(
-  body: Buffer,
+  body: Uint8Array,
   dq: DynamicQueryLike,
   onInvalidItem: (error: Error, index: number) => void = warnInvalidItem
 ) {
@@ -371,7 +398,7 @@ function playlistItemsFromDynamicQueryBody(
       // through unrated (dp1-go v0.6.2 parity: "Dynamic-query items now use the combined
       // playlists + content-rating validator").
       PlaylistItemWithPlaylistsAndContentRatingExtensions(itemJSON);
-      out.push(JSON.parse(Buffer.from(itemJSON).toString('utf8')));
+      out.push(JSON.parse(utf8Decode(itemJSON)));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       onInvalidItem(
