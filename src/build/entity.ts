@@ -124,7 +124,7 @@ export class EntityBuilder {
     // serialising as `undefined` (which JCS would drop but the validator would still see).
     const out: Entity = {
       name: String(this.entity.name ?? ''),
-      ...(this.entity.alias === undefined ? {} : { alias: String(this.entity.alias) }),
+      ...(this.entity.alias === undefined ? {} : { alias: this.entity.alias }),
       ...(this.entity.key === undefined ? {} : { key: String(this.entity.key) }),
       ...(this.entity.id === undefined ? {} : { id: String(this.entity.id) }),
       ...(this.entity.slug === undefined ? {} : { slug: String(this.entity.slug) }),

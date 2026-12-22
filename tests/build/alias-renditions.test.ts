@@ -89,7 +89,16 @@ test('PlaylistItemBuilder keeps and validates renditions', () => {
 test('EntityBuilder keeps alias, refuses an empty one, and builds a 1.5.0 manifest', () => {
   const entity = new EntityBuilder().name('Maren Quillfeather').alias('quill').build();
   assert.equal(entity.alias, 'quill');
-  assert.throws(() => new EntityBuilder().name('A').alias('').build());
+  // Refused as given: coercing would publish 'null' or '1' as a display name.
+  for (const alias of ['', 1, true, null, {}, []])
+    assert.throws(
+      () =>
+        new EntityBuilder()
+          .name('A')
+          .alias(alias as never)
+          .build(),
+      isSchemaError
+    );
   const manifest = new RefManifestBuilder()
     .metadata(new MetadataBuilder().title('W').addArtist(entity))
     .build();
