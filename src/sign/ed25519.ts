@@ -47,7 +47,7 @@ export type Ed25519PrivateKeyInput =
   | undefined;
 
 /**
- * An Ed25519 public key: a PEM string (or its bytes), a `KeyObject`, or a `{ key, format, type }`
+ * An Ed25519 public key: SPKI DER bytes, a PEM string (or its bytes), a `KeyObject`, or a `{ key, format, type }`
  * descriptor (`der`, `pem` or `jwk`). A private key in any of those forms stands for its public
  * key. On Node, any other container `crypto.createPublicKey` reads is still accepted.
  */
@@ -160,7 +160,18 @@ function nodeKeyObject(key: unknown, kind: 'private' | 'public'): KeyObjectLike 
     );
   if (isCryptoKeyLike(key) && typeof nodeCrypto.KeyObject?.from === 'function')
     return nodeCrypto.KeyObject.from(key);
-  return kind === 'private' ? nodeCrypto.createPrivateKey(key) : nodeCrypto.createPublicKey(key);
+  const create = (input: unknown) =>
+    kind === 'private' ? nodeCrypto.createPrivateKey(input) : nodeCrypto.createPublicKey(input);
+  if (isBytes(key)) {
+    // Node reads bare bytes as PEM. Bytes that are DER — a PKCS#8 that carries its public key
+    // (RFC 5958 v2), say, which the fixed-header reader above does not take — need the hint.
+    try {
+      return create({ key, format: 'der', type: kind === 'private' ? 'pkcs8' : 'spki' });
+    } catch {
+      return create(key);
+    }
+  }
+  return create(key);
 }
 
 /** Decode an Ed25519 private key to its 32-byte seed. Throws on anything that is not one. */
@@ -175,6 +186,10 @@ export function ed25519Seed(key: Ed25519PrivateKeyInput): Uint8Array {
 
 function portablePublicKey(key: unknown): Uint8Array | undefined {
   if (typeof key === 'string' || isBytes(key)) {
+    if (isBytes(key)) {
+      const raw = publicKeyFromSpki(key) ?? publicKeyOfSeed(seedFromPkcs8(key));
+      if (raw) return raw;
+    }
     const pem = decodePem(typeof key === 'string' ? key : utf8Decode(key));
     if (pem?.label === 'PUBLIC KEY') return publicKeyFromSpki(pem.der);
     if (pem?.label === 'PRIVATE KEY') return publicKeyOfSeed(seedFromPkcs8(pem.der));

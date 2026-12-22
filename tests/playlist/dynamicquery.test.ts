@@ -10,7 +10,7 @@ import {
   ErrDynamicQueryEndpointPolicy,
   ErrDynamicQueryItemInvalid,
 } from '../../src/playlist/index.js';
-import { nodeBuiltin } from '../../src/runtime.js';
+import { nodeBuiltinAsync } from '../../src/runtime.js';
 
 type Call = { url: string; init?: RequestInit };
 
@@ -155,9 +155,12 @@ test('endpoint policy: scheme, user info and fragment are refused on every runti
   }
 });
 
+// Asked the way `validateDNSHostProduction` asks, so the gate follows what the code would do.
+const hasResolver = !!(await nodeBuiltinAsync('node:dns/promises'));
+
 // Only a runtime with a system resolver can check where a name points. Without one the
 // request goes ahead under the platform's own network rules.
-test.skipIf(!!nodeBuiltin('node:dns/promises'))(
+test.skipIf(hasResolver)(
   'endpoint policy: a host name is fetched where the runtime has no resolver',
   async () => {
     const client = stubFetch({ items: [{ source: 'https://a' }] });

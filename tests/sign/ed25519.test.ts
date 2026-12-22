@@ -113,6 +113,8 @@ test('reads a public key from every portable container, and from a private key',
   const spki = ed25519Spki(publicKey);
   const pkcs8 = ed25519Pkcs8(rfcSeed);
   const forms = [
+    spki,
+    pkcs8,
     pem('PUBLIC KEY', spki),
     bytesOf(pem('PUBLIC KEY', spki)),
     pem('PRIVATE KEY', pkcs8),

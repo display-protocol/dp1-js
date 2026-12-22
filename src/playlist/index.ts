@@ -196,8 +196,8 @@ function hostIPFamily(host: string): 0 | 4 | 6 {
 
 /**
  * Refuse a host name that resolves to a non-public address. This needs the system resolver,
- * which only Node-like runtimes have. A browser or a Worker has none and no way to learn the
- * address `fetch` will connect to, so there the check cannot run and the request is governed by
+ * which only Node-like runtimes have (a Worker under `nodejs_compat` among them). A browser, or
+ * a Worker without it, has none and no way to learn the address `fetch` will connect to, so there the check cannot run and the request is governed by
  * the platform's own network rules; the scheme, user-info, fragment and literal-address checks
  * above still apply everywhere.
  */

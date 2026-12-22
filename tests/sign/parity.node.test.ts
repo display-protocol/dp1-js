@@ -118,8 +118,21 @@ test('every key container node:crypto accepted is still accepted', async () => {
   const webKey = await webcrypto.subtle.importKey('pkcs8', pkcs8, 'Ed25519', true, ['sign']);
   const want = SignLegacyEd25519(rawDoc, privateKey);
 
+  // RFC 5958 v2: the same key with its public key attached, as non-OpenSSL toolchains write it.
+  const rawPublic = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
+  const pkcs8v2 = Buffer.concat([
+    Buffer.from('3051020101300506032b657004220420', 'hex'),
+    pkcs8.subarray(-32),
+    Buffer.from('812100', 'hex'),
+    rawPublic,
+  ]);
   const privateForms: Array<[string, Parameters<typeof SignLegacyEd25519>[1]]> = [
     ['KeyObject', privateKey],
+    ['PKCS#8 v2 DER Buffer', pkcs8v2],
+    ['PKCS#8 v2 DER Uint8Array', new Uint8Array(pkcs8v2)],
+    ['PKCS#8 v2 hex string', pkcs8v2.toString('hex')],
+    ['PKCS#8 v2 base64 string', pkcs8v2.toString('base64')],
+    ['PEM Buffer', Buffer.from(pkcs8Pem)],
     ['DER Buffer', pkcs8],
     ['DER Uint8Array', new Uint8Array(pkcs8)],
     ['hex string', pkcs8.toString('hex')],
@@ -153,6 +166,9 @@ test('every key container node:crypto accepted is still accepted', async () => {
   const spkiPem = publicKey.export({ format: 'pem', type: 'spki' });
   const publicForms: Array<[string, Parameters<typeof VerifyLegacyEd25519>[2]]> = [
     ['KeyObject', publicKey],
+    ['SPKI DER Buffer', spki],
+    ['SPKI DER Uint8Array', new Uint8Array(spki)],
+    ['PKCS#8 DER Buffer', pkcs8],
     ['private KeyObject', privateKey],
     ['PEM string', spkiPem],
     ['PEM Buffer', Buffer.from(spkiPem)],
