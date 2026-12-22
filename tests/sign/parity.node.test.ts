@@ -169,6 +169,8 @@ test('every key container node:crypto accepted is still accepted', async () => {
     ['SPKI DER Buffer', spki],
     ['SPKI DER Uint8Array', new Uint8Array(spki)],
     ['PKCS#8 DER Buffer', pkcs8],
+    ['PKCS#8 v2 DER Buffer', pkcs8v2],
+    ['PKCS#8 v2 DER Uint8Array', new Uint8Array(pkcs8v2)],
     ['private KeyObject', privateKey],
     ['PEM string', spkiPem],
     ['PEM Buffer', Buffer.from(spkiPem)],

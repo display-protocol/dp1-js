@@ -165,10 +165,13 @@ function nodeKeyObject(key: unknown, kind: 'private' | 'public'): KeyObjectLike 
   if (isBytes(key)) {
     // Node reads bare bytes as PEM. Bytes that are DER — a PKCS#8 that carries its public key
     // (RFC 5958 v2), say, which the fixed-header reader above does not take — need the hint.
-    try {
-      return create({ key, format: 'der', type: kind === 'private' ? 'pkcs8' : 'spki' });
-    } catch {
-      return create(key);
+    // A private key stands for its public key, so a public key is tried as both.
+    for (const type of kind === 'private' ? ['pkcs8'] : ['spki', 'pkcs8']) {
+      try {
+        return create({ key, format: 'der', type });
+      } catch {
+        // not DER of this type: try the next reading
+      }
     }
   }
   return create(key);
