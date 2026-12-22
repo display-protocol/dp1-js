@@ -128,7 +128,13 @@ function privateKeyStringBytes(value: string) {
 
 /** The seed of a private key in a container this module reads itself; `undefined` otherwise. */
 function portableSeed(key: unknown): Uint8Array | undefined {
-  if (isBytes(key)) return seedFromPkcs8(key);
+  if (isBytes(key)) {
+    // Bare bytes are PKCS#8 DER, or the text of an unencrypted PEM (Node read both).
+    const fromDer = seedFromPkcs8(key);
+    if (fromDer) return fromDer;
+    const pem = decodePem(utf8Decode(key));
+    return pem?.label === 'PRIVATE KEY' ? seedFromPkcs8(pem.der) : undefined;
+  }
   if (isKeyObjectLike(key)) {
     if (key.type !== undefined && key.type !== 'private')
       throw new Error(`dp1: expected a private key, got a ${key.type} key`);

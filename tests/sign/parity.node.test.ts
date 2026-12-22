@@ -126,6 +126,9 @@ test('every key container node:crypto accepted is still accepted', async () => {
     Buffer.from('812100', 'hex'),
     rawPublic,
   ]);
+  // Node 22.0–22.2 has no process.getBuiltinModule, so a container this package cannot read
+  // itself — PKCS#8 v2, an encrypted PEM, a CryptoKey — throws there, as the Decisions say.
+  const hasNodeCrypto = typeof process.getBuiltinModule === 'function';
   const privateForms: Array<[string, Parameters<typeof SignLegacyEd25519>[1]]> = [
     ['KeyObject', privateKey],
     ['PKCS#8 v2 DER Buffer', pkcs8v2],
@@ -148,7 +151,13 @@ test('every key container node:crypto accepted is still accepted', async () => {
     ['encrypted PEM descriptor', { key: encryptedPem, format: 'pem', passphrase: 'secret' }],
     ['CryptoKey', webKey],
   ];
+  const nodeOnlyPrivate = /^(PKCS#8 v2|encrypted PEM|CryptoKey)/;
   for (const [name, form] of privateForms) {
+    if (!hasNodeCrypto && nodeOnlyPrivate.test(name)) {
+      assert.throws(() => SignLegacyEd25519(rawDoc, form), /unsupported ed25519 private key/, name);
+      assert.throws(() => NewEd25519Signer(form), /unsupported ed25519 private key/, name);
+      continue;
+    }
     assert.equal(SignLegacyEd25519(rawDoc, form), want, name);
     assert.equal(
       NewEd25519Signer(form).sign(new Uint8Array(32))[0],
@@ -183,7 +192,16 @@ test('every key container node:crypto accepted is still accepted', async () => {
   ];
   const sig = await SignMultiEd25519(rawDoc, privateKey, 'curator', '2025-01-01T00:00:00Z');
   const other = generateKeyPairSync('ed25519').publicKey;
+  const nodeOnlyPublic = /^(PKCS#8 v2|encrypted private PEM)/;
   for (const [name, form] of publicForms) {
+    if (!hasNodeCrypto && nodeOnlyPublic.test(name)) {
+      assert.throws(
+        () => VerifyLegacyEd25519(rawDoc, want, form),
+        /unsupported ed25519 public key/,
+        name
+      );
+      continue;
+    }
     assert.doesNotThrow(() => VerifyLegacyEd25519(rawDoc, want, form), name);
     assert.equal(VerifyMultiSignature(rawDoc, sig, form), true, name);
     assert.throws(() => VerifyLegacyEd25519('{"title":"other"}', want, form), name);
@@ -280,4 +298,49 @@ test('a Buffer key is copied: clearing it afterwards changes neither the signer 
   const key = ed25519PublicKeyBytes(spkiInput);
   spkiInput.fill(0);
   assert.equal(Buffer.from(key).toString('hex'), spki.subarray(-32).toString('hex'));
+});
+
+test('without process.getBuiltinModule (Node 22.0–22.2) the containers only node:crypto reads throw an explicit error', async () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const pkcs8 = privateKey.export({ format: 'der', type: 'pkcs8' });
+  const pkcs8Pem = privateKey.export({ format: 'pem', type: 'pkcs8' });
+  const encryptedPem = privateKey.export({
+    format: 'pem',
+    type: 'pkcs8',
+    cipher: 'aes-256-cbc',
+    passphrase: 'secret',
+  });
+  const pkcs8v2 = Buffer.concat([
+    Buffer.from('3051020101300506032b657004220420', 'hex'),
+    pkcs8.subarray(-32),
+    Buffer.from('812100', 'hex'),
+    publicKey.export({ format: 'der', type: 'spki' }).subarray(-32),
+  ]);
+  const webKey = await webcrypto.subtle.importKey('pkcs8', pkcs8, 'Ed25519', true, ['sign']);
+  const want = SignLegacyEd25519(rawDoc, privateKey);
+  const proc = process as { getBuiltinModule?: unknown };
+  const original = proc.getBuiltinModule;
+  proc.getBuiltinModule = undefined;
+  try {
+    // A bare PEM Buffer is read by this package itself, with no node:crypto.
+    assert.equal(SignLegacyEd25519(rawDoc, Buffer.from(pkcs8Pem)), want);
+    assert.equal(SignLegacyEd25519(rawDoc, new Uint8Array(Buffer.from(pkcs8Pem))), want);
+    for (const form of [
+      pkcs8v2,
+      { key: encryptedPem, format: 'pem', passphrase: 'secret' },
+      webKey,
+    ])
+      assert.throws(
+        () => SignLegacyEd25519(rawDoc, form as never),
+        /unsupported ed25519 private key/
+      );
+    assert.throws(
+      () => VerifyLegacyEd25519(rawDoc, want, pkcs8v2),
+      /unsupported ed25519 public key/
+    );
+    // What this package reads itself still works.
+    assert.equal(SignLegacyEd25519(rawDoc, pkcs8), want);
+  } finally {
+    proc.getBuiltinModule = original;
+  }
 });

@@ -6,7 +6,9 @@ import { PlaylistItemsFromDynamicQuery, ProfileHTTPSJSONV1 } from '../../src/pla
 import { nodeBuiltin, nodeBuiltinAsync } from '../../src/runtime.js';
 
 test('Node hands over its resolver', async () => {
-  assert.equal(typeof nodeBuiltin<{ lookup: unknown }>('node:dns/promises')?.lookup, 'function');
+  // The synchronous hand-over needs process.getBuiltinModule, which Node 22.0–22.2 lacks.
+  if (typeof process.getBuiltinModule === 'function')
+    assert.equal(typeof nodeBuiltin<{ lookup: unknown }>('node:dns/promises')?.lookup, 'function');
   assert.equal(
     typeof (await nodeBuiltinAsync<{ lookup: unknown }>('node:dns/promises'))?.lookup,
     'function'

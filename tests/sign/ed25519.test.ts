@@ -88,6 +88,8 @@ test('reads a private key from every portable container', () => {
   assert.equal(hexEncode(ed25519Seed({ key: der, format: 'der', type: 'pkcs8' })), want);
   assert.equal(hexEncode(ed25519Seed({ key: pem('PRIVATE KEY', der), format: 'pem' })), want);
   assert.equal(hexEncode(ed25519Seed({ key: pem('PRIVATE KEY', der) })), want);
+  // Bare bytes holding the text of an unencrypted PEM, with no descriptor around them.
+  assert.equal(hexEncode(ed25519Seed(bytesOf(pem('PRIVATE KEY', der)))), want);
   const jwk = { kty: 'OKP', crv: 'Ed25519', d: base64urlEncode(rfcSeed) };
   assert.equal(hexEncode(ed25519Seed({ key: jwk, format: 'jwk' })), want);
   // Anything that exports itself as DER, as a Node KeyObject does.
