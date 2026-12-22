@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 2.12.0 — 2026-12-22
 
 Follows display-protocol/dp1 `b0ea9c1` ([dp1#66](https://github.com/display-protocol/dp1/pull/66)).
 
