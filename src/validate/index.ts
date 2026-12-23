@@ -58,13 +58,16 @@ function parseInput(data: Uint8Array | string | unknown): unknown {
  * The path of the first number with no finite value, or `undefined`. JSON Schema has no such
  * number (`1e400` parses as `Infinity`), and writing one back out turns it into `null`.
  */
-function nonFinitePath(value: unknown, path = '', seen = new Set<object>()): string | undefined {
-  if (typeof value === 'number') return Number.isFinite(value) ? undefined : path || '/';
-  if (!value || typeof value !== 'object' || seen.has(value)) return undefined;
-  seen.add(value);
-  for (const [key, child] of Object.entries(value)) {
-    const found = nonFinitePath(child, `${path}/${key}`, seen);
-    if (found) return found;
+function nonFinitePath(root: unknown): string | undefined {
+  // A worklist, not recursion: a deeply nested document must not overflow the stack.
+  const pending: Array<[unknown, string]> = [[root, '']];
+  const seen = new Set<object>();
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    const [value, path] = next;
+    if (typeof value === 'number' && !Number.isFinite(value)) return path || '/';
+    if (!value || typeof value !== 'object' || seen.has(value)) continue;
+    seen.add(value);
+    for (const [key, child] of Object.entries(value)) pending.push([child, `${path}/${key}`]);
   }
   return undefined;
 }

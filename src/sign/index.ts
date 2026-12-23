@@ -589,7 +589,7 @@ function canonicalKid(kid: unknown) {
 
 export function VerifyMultiSignaturesJSON(raw: Raw, policy?: VerifyPolicy) {
   const envelope = JSON.parse(textOf(raw));
-  if (!Array.isArray(envelope.signatures) || envelope.signatures.length === 0)
+  if (!Array.isArray(envelope?.signatures) || envelope.signatures.length === 0)
     throw ErrNoSignatures;
   const trusted = policy?.trustedKids ? new Set([...policy.trustedKids].map(canonicalKid)) : null;
   const failed = [];

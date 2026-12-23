@@ -128,7 +128,7 @@ export function VerifiedProfileSigners(profile: Raw | Profile): string[] {
     // No JSON form, or not UTF-8 JSON: there is nothing a signature could be over.
     return [];
   }
-  if (!Array.isArray(doc.signatures)) return [];
+  if (!Array.isArray(doc?.signatures)) return [];
   const kids: string[] = [];
   for (const sig of doc.signatures as ProfileSignature[]) {
     try {

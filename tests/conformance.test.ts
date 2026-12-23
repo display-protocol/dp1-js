@@ -252,6 +252,46 @@ test('bytes that are not UTF-8 are refused everywhere a document is read', async
   assert.deepEqual(VerifiedProfileSigners(raw), []);
 });
 
+test('a null document is refused, not a crash', () => {
+  assert.throws(() => VerifyMultiSignaturesJSON('null'), /signatures/);
+  assert.deepEqual(VerifiedProfileSigners('null'), []);
+});
+
+test('a deeply nested document is validated without overflowing the stack', () => {
+  const deep = `${'['.repeat(20000)}1e400${']'.repeat(20000)}`;
+  assert.throws(
+    () => ValidatePlaylist(playlist().replace('"A"', `"A","zz":${deep}`), unsigned),
+    /validation failed/
+  );
+});
+
+// A browser answers `redirect: 'manual'` with an opaque response that hides the target.
+test('dynamicQuery: behind a hidden redirect the final address is still checked', async () => {
+  const answer = (finalURL: string) =>
+    client((_url, init) =>
+      init.redirect === 'manual'
+        ? ({ type: 'opaqueredirect', status: 0 } as Response)
+        : ({
+            status: 200,
+            ok: true,
+            redirected: true,
+            url: finalURL,
+            arrayBuffer: async () => bytesOf('{"items":[]}').slice().buffer,
+          } as unknown as Response)
+    );
+  const allowed = answer('https://93.184.216.35/next');
+  await PlaylistItemsFromDynamicQuery(undefined, dq, {}, allowed.client, null);
+  assert.deepEqual(
+    allowed.calls.map(c => c.init.redirect),
+    ['manual', 'follow']
+  );
+  await assert.rejects(
+    () =>
+      PlaylistItemsFromDynamicQuery(undefined, dq, {}, answer('https://127.0.0.1/x').client, null),
+    /endpoint policy/
+  );
+});
+
 test('profile updated is read as RFC 3339, leap second included', () => {
   const signer = NewEd25519Signer(key.privateKey);
   const id = '3b1f0a52-6f0e-4a56-9d3c-0d3d6d3a1c11';
