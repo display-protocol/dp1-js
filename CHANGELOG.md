@@ -59,9 +59,8 @@ relying on them.
 
 ### Changed
 
-- Running in more places changes nothing for existing Node callers (the refusals above are the
-  only verdicts that differ from 2.12.0): the signed bytes, every verification verdict, the accepted
-  key containers and the `Buffer` return values are the same. Ed25519 verification applies the
+- Running in more places changes nothing for existing Node callers: the signed bytes, every
+  verification verdict, the accepted key containers and the `Buffer` return values are the same. Ed25519 verification applies the
   same strict check as OpenSSL, which it used before, and as dp1-go.
 - Raw-document parameters are typed `Uint8Array | string` (a `Buffer` is a `Uint8Array`). A plain
   `Uint8Array` is now read as JSON text, where before only a `Buffer` was.
