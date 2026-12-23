@@ -572,8 +572,9 @@ test('legacy: an entry with key and no id is accepted when entity.key equals it'
     now,
   });
   assert.equal(!none.accepted && none.reason, 'subject-mismatch');
-  // An opaque (non-UUID) id does not count as an id: the legacy branch applies.
-  assert.ok(AcceptProfile(signed, { entryId: 'casey-reas', entryKey: subjectKid, now }).accepted);
+  // An opaque (non-UUID) id is still an id, and cannot carry `ref` (§4.1): not the legacy case.
+  const opaque = AcceptProfile(signed, { entryId: 'casey-reas', entryKey: subjectKid, now });
+  assert.equal(!opaque.accepted && opaque.reason, 'entry-has-no-id');
 });
 
 test('a signature that does not verify is ignored, not fatal', () => {

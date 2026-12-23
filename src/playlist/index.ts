@@ -1,5 +1,6 @@
-import { utf8Decode, utf8Encode } from '../bytes.js';
+import { textOf, utf8Encode } from '../bytes.js';
 import { nodeBuiltinAsync } from '../runtime.js';
+import { stringifyDocument } from '../jcs/index.js';
 import { PlaylistByFields } from '../validate/playlist-by-fields.js';
 import type { RequireSignaturesOptions } from '../validate/index.js';
 import { PlaylistItemWithPlaylistsAndContentRatingExtensions } from '../validate/index.js';
@@ -31,7 +32,10 @@ export const ErrDynamicQueryResponse = new Error('dynamicQuery: response');
 export const ErrDynamicQueryItemInvalid = new Error('dynamicQuery: invalid playlist item');
 export const ErrDynamicQueryEndpointPolicy = new Error('dynamicQuery: endpoint policy');
 
-const placeholderRE = /\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}/g;
+// Every `{{...}}`, well formed or not: the executor must replace them all or skip the query (§4.4).
+const placeholderRE = /\{\{([^{}]*)\}\}/g;
+const variableName = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+const maxRedirects = 5;
 
 type PlaylistLike =
   | {
@@ -119,8 +123,13 @@ export class PlaylistDocument {
 
 export function HydrateDynamicQueryString(query: string, params: Record<string, string> = {}) {
   if (!query) return '';
+  // A `{{` that opens no well-formed span is an unresolved placeholder (`{{{{a}}}}`, `{{a{b}}`):
+  // sending it would reach the endpoint unreplaced. A lone `}}` stays data (GraphQL closes with it).
+  if (query.replace(placeholderRE, ' ').includes('{{'))
+    throw new Error(`${ErrDynamicQueryHydration.message}: unmatched or nested placeholder`);
   const names = [...new Set([...query.matchAll(placeholderRE)].map(m => m[1]))];
-  const missing = names.filter(name => !(name in params));
+  // Own members only: `{{constructor}}` must not resolve to `Object.prototype`.
+  const missing = names.filter(name => !variableName.test(name) || !Object.hasOwn(params, name));
   if (missing.length)
     throw new Error(
       `${ErrDynamicQueryHydration.message}: missing params for placeholders: ${missing.join(', ')}`
@@ -142,6 +151,9 @@ function isPublicIPv4Address(address: string) {
   if (parts[0] === 192 && parts[1] === 168) return false;
   if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return false;
   if (parts[0] === 0) return false;
+  if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return false; // CGNAT
+  if (parts[0] === 198 && (parts[1] === 18 || parts[1] === 19)) return false; // benchmarking
+  if (parts[0] >= 224) return false; // multicast, reserved and broadcast
   return true;
 }
 
@@ -158,6 +170,18 @@ function ipv4MappedAddress(address: string) {
   return `${(high >> 8) & 0xff}.${high & 0xff}.${(low >> 8) & 0xff}.${low & 0xff}`;
 }
 
+/** The IPv4 address a NAT64 address (`64:ff9b::/96`, RFC 6052) is translated to. */
+function nat64Address(address: string) {
+  if (!address.startsWith('64:ff9b:')) return null;
+  // The URL parser gives one spelling, whether the input was dotted or not.
+  const canonical = new URL(`http://[${address}]`).hostname.slice(1, -1);
+  const match = /^64:ff9b::(?:(?:([0-9a-f]{1,4}):)?([0-9a-f]{1,4}))?$/.exec(canonical);
+  if (!match) return null;
+  const high = Number.parseInt(match[1] ?? '0', 16);
+  const low = Number.parseInt(match[2] ?? '0', 16);
+  return `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
+}
+
 function endpointIPAllowedProduction(addr: NetAddressLike) {
   if (!addr || !addr.address) return false;
   const fam = addr.family;
@@ -170,7 +194,7 @@ function endpointIPAllowedProduction(addr: NetAddressLike) {
     if (a === '::') return false;
     if (a.startsWith('ff')) return false;
     if (a.startsWith('fc') || a.startsWith('fd') || /^fe[89ab]/.test(a)) return false;
-    const mapped = ipv4MappedAddress(a);
+    const mapped = ipv4MappedAddress(a) ?? nat64Address(a);
     return mapped ? isPublicIPv4Address(mapped) : true;
   }
   return false;
@@ -288,6 +312,74 @@ async function buildDynamicQueryRequest(
   );
 }
 
+type DynamicQueryRequest = Awaited<ReturnType<typeof buildDynamicQueryRequest>>;
+
+/** The request a redirect leads to, changed the way `fetch` changes it when it follows one. */
+function redirectedRequest(req: DynamicQueryRequest, status: number, next: URL) {
+  const headers = new Headers(req.headers);
+  let { method, body } = req;
+  if (
+    (status === 303 && method !== 'GET' && method !== 'HEAD') ||
+    ((status === 301 || status === 302) && method === 'POST')
+  ) {
+    method = 'GET';
+    body = undefined;
+    headers.delete('Content-Type');
+  }
+  if (new URL(req.url).origin !== next.origin) {
+    for (const name of ['Authorization', 'Cookie', 'Proxy-Authorization']) headers.delete(name);
+  }
+  return { url: next.toString(), method, headers, body };
+}
+
+/**
+ * Send the request, holding every redirect target to the endpoint policy before it is requested.
+ * A browser hides the target of a redirect it did not follow; there the platform follows it under
+ * its own network rules, and only the address it ended at can be checked.
+ */
+async function fetchWithinPolicy(
+  ctx: unknown,
+  first: DynamicQueryRequest,
+  fetchImpl: typeof fetch,
+  opts: DynamicQueryOptions | null | undefined
+) {
+  let req = first;
+  let redirect: 'manual' | 'follow' = 'manual';
+  for (let hops = 0; ; ) {
+    await validateDynamicQueryRequestURL(ctx, new URL(req.url), opts);
+    let response: Response;
+    try {
+      response = await fetchImpl(req.url, {
+        method: req.method,
+        headers: req.headers,
+        body: req.body,
+        redirect,
+        signal: (ctx as { signal?: AbortSignal } | null | undefined)?.signal,
+      });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`${ErrDynamicQueryHTTP.message}: ${message}`);
+    }
+    if (response.type === 'opaqueredirect') {
+      redirect = 'follow';
+      continue;
+    }
+    // A client that followed a redirect on its own: the items still may not come from a refused address.
+    if (response.redirected && response.url)
+      await validateDynamicQueryRequestURL(ctx, new URL(response.url), opts);
+    const location = [301, 302, 303, 307, 308].includes(response.status)
+      ? response.headers.get('Location')
+      : null;
+    if (location === null) return response;
+    if (++hops > maxRedirects)
+      throw new Error(`${ErrDynamicQueryHTTP.message}: more than ${maxRedirects} redirects`);
+    await response.body?.cancel();
+    const next = new URL(location, req.url);
+    next.hash = '';
+    req = redirectedRequest(req, response.status, next);
+  }
+}
+
 async function fetchDynamicQueryResponseBody(
   ctx: unknown,
   dq: DynamicQueryLike,
@@ -297,21 +389,9 @@ async function fetchDynamicQueryResponseBody(
 ) {
   const hydrated = HydrateDynamicQueryString(dq?.Query || dq?.query || '', params || {});
   const req = await buildDynamicQueryRequest(ctx, dq, hydrated);
-  await validateDynamicQueryRequestURL(ctx, new URL(req.url), opts);
   const fetchImpl =
     client && typeof client.fetch === 'function' ? client.fetch.bind(client) : fetch;
-  let response: Response;
-  try {
-    response = await fetchImpl(req.url, {
-      method: req.method,
-      headers: req.headers,
-      body: req.body,
-      signal: (ctx as { signal?: AbortSignal } | null | undefined)?.signal,
-    });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(`${ErrDynamicQueryHTTP.message}: ${message}`);
-  }
+  const response = await fetchWithinPolicy(ctx, req, fetchImpl, opts);
   const body = new Uint8Array(await response.arrayBuffer());
   if (!response.ok) throw new Error(`${ErrDynamicQueryHTTP.message}: status ${response.status}`);
   return body;
@@ -330,14 +410,15 @@ function jsonAtDotPath(root: unknown, path: string) {
 }
 
 function graphqlPayload(body: Uint8Array) {
-  const env = JSON.parse(utf8Decode(body)) as {
-    errors?: Array<{ message?: string }>;
-    data?: unknown;
-  };
-  if (Array.isArray(env.errors) && env.errors.length)
+  const env = JSON.parse(textOf(body)) as { errors?: unknown; data?: unknown };
+  const errors = env.errors;
+  // Anything but an absent, null or empty list is a failed response, whatever its shape.
+  if (errors !== undefined && errors !== null && !(Array.isArray(errors) && !errors.length)) {
+    const first = Array.isArray(errors) ? (errors[0] as { message?: string } | null) : null;
     throw new Error(
-      `${ErrDynamicQueryResponse.message}: graphql: ${env.errors[0].message || 'graphql error'}`
+      `${ErrDynamicQueryResponse.message}: graphql: ${first?.message || 'graphql error'}`
     );
+  }
   return env.data;
 }
 
@@ -346,19 +427,19 @@ function extractDynamicItems(
   profile: string,
   rm: { ItemsPath?: string; itemsPath?: string } | undefined
 ) {
-  const root = JSON.parse(utf8Decode(body));
+  const root = JSON.parse(textOf(body));
   if (profile === ProfileGraphQLV1) graphqlPayload(body);
   const itemsPath = rm?.ItemsPath || rm?.itemsPath;
   if (!itemsPath) throw new Error(`${ErrDynamicQueryResponse.message}: missing itemsPath`);
   const at = jsonAtDotPath(root, itemsPath);
   if (!Array.isArray(at))
     throw new Error(`${ErrDynamicQueryResponse.message}: itemsPath "${itemsPath}" is not an array`);
-  return at.map(el => utf8Encode(JSON.stringify(el)));
+  return at as unknown[];
 }
 
 function applyItemMap(raw: Uint8Array, itemMap: Record<string, string> = {}) {
   if (!itemMap || !Object.keys(itemMap).length) return raw;
-  const obj = JSON.parse(utf8Decode(raw));
+  const obj = JSON.parse(textOf(raw));
   const out = { ...obj };
   for (const [dpKey, idxKey] of Object.entries(itemMap)) {
     if (idxKey in obj) {
@@ -390,15 +471,17 @@ function playlistItemsFromDynamicQueryBody(
   if (!rm) throw new Error(`${ErrDynamicQueryRequest.message}: missing responseMapping`);
   const rawItems = extractDynamicItems(body, profile, rm);
   const out = [];
-  for (const [index, raw] of rawItems.entries()) {
+  for (const [index, element] of rawItems.entries()) {
     try {
+      // `stringifyDocument` refuses `1e400`, which `JSON.stringify` would turn into `null`.
+      const raw = utf8Encode(stringifyDocument(element));
       const itemJSON = applyItemMap(raw, rm.ItemMap || rm.itemMap || {});
       // The combined playlists + content-rating validator, so a dynamic item carrying a
       // malformed contentRating / contentReasons is rejected here rather than passing
       // through unrated (dp1-go v0.6.2 parity: "Dynamic-query items now use the combined
       // playlists + content-rating validator").
       PlaylistItemWithPlaylistsAndContentRatingExtensions(itemJSON);
-      out.push(JSON.parse(utf8Decode(itemJSON)));
+      out.push(JSON.parse(textOf(itemJSON)));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       onInvalidItem(

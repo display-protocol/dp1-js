@@ -49,9 +49,50 @@ export function stringifyDocument(document: unknown): string {
   });
 }
 
+// Only meaningful on text `JSON.parse` has accepted: it relies on the syntax being valid.
+function assertUniqueNames(text: string) {
+  // One entry per open container: the names seen in an object, or `null` for an array.
+  const open: Array<Set<string> | null> = [];
+  let expectName = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"') {
+      let end = i + 1;
+      while (text[end] !== '"') end += text[end] === '\\' ? 2 : 1;
+      const names = open[open.length - 1];
+      if (expectName && names) {
+        // Compare the decoded names: `"a"` and `"\u0061"` are the same member.
+        const name = JSON.parse(text.slice(i, end + 1)) as string;
+        if (names.has(name))
+          throw new Error(`dp1: duplicate member name in JSON: ${JSON.stringify(name)}`);
+        names.add(name);
+        expectName = false;
+      }
+      i = end;
+    } else if (char === '{') {
+      open.push(new Set());
+      expectName = true;
+    } else if (char === '[') open.push(null);
+    else if (char === '}' || char === ']') open.pop();
+    else if (char === ',') expectName = true;
+  }
+}
+
+/**
+ * Parse a document that is about to be canonicalized. RFC 8785 requires I-JSON input, so a
+ * repeated member name is an error: `JSON.parse` keeps the last one, and two readers could then
+ * see different values under one signature.
+ */
+export function parseIJSON(input: Uint8Array | string): unknown {
+  const text = textOf(input);
+  const value: unknown = JSON.parse(text);
+  assertUniqueNames(text);
+  return value;
+}
+
 /** RFC 8785 canonical form of a JSON document, as UTF-8 bytes. */
 export function canonicalBytes(input: Uint8Array | string): Uint8Array {
-  return canonicalValueBytes(JSON.parse(textOf(input)));
+  return canonicalValueBytes(parseIJSON(input));
 }
 
 /**

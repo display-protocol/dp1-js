@@ -1,9 +1,12 @@
 import { sha256 } from '@noble/hashes/sha2.js';
-import { concatBytes, hexEncode, textOf, utf8Encode } from '../bytes.js';
-import { canonicalValueBytes } from '../jcs/index.js';
+import { concatBytes, hexEncode, utf8Encode } from '../bytes.js';
+import { canonicalValueBytes, parseIJSON } from '../jcs/index.js';
 
 function stripSignatureFields(raw: Uint8Array | string) {
-  const obj = JSON.parse(textOf(raw));
+  const value = parseIJSON(raw);
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('dp1: document must be a JSON object');
+  const obj = value as Record<string, unknown>;
   delete obj.signature;
   delete obj.signatures;
   return obj;

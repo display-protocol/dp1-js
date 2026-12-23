@@ -54,8 +54,48 @@ function parseInput(data: Uint8Array | string | unknown): unknown {
   return data;
 }
 
-function validate(validator: StandaloneValidator, data: Uint8Array | string | unknown) {
+/**
+ * The first number that did not survive parsing, or `undefined`:
+ *
+ * - one with no finite value. JSON Schema has no such number (`1e400` parses as `Infinity`), and
+ *   writing it back out turns it into `null`;
+ * - a `provenance.contract.seriesId` past the exact integer range. It has already been rounded to
+ *   another series' id, which is why spec §6 has such an id written as a string.
+ *
+ * `at` places a fragment (a bare contract or provenance block) where it sits in a document.
+ */
+function inexactNumber(root: unknown, at: string): { path: string; message: string } | undefined {
+  // A worklist, not recursion: a deeply nested document must not overflow the stack.
+  const pending: Array<[unknown, string]> = [[root, '']];
+  // An object is visited once per role, not once: the same object can sit at `provenance`,
+  // `provenance/contract` and elsewhere, and only the contract position checks `seriesId`.
+  const seen = new Map<number, Set<object>>();
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    const [value, path] = next;
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value)) return { path: path || '/', message: 'must be a finite number' };
+      if (!Number.isSafeInteger(value) && `${at}${path}`.endsWith('/provenance/contract/seriesId'))
+        return { path: path || '/', message: 'is too large for a number; send it as a string' };
+    }
+    if (!value || typeof value !== 'object') continue;
+    const where = `${at}${path}`;
+    const role = where.endsWith('/provenance/contract') ? 2 : where.endsWith('/provenance') ? 1 : 0;
+    const visited = seen.get(role) ?? new Set<object>();
+    seen.set(role, visited);
+    if (visited.has(value)) continue;
+    visited.add(value);
+    for (const [key, child] of Object.entries(value)) pending.push([child, `${path}/${key}`]);
+  }
+  return undefined;
+}
+
+function validate(validator: StandaloneValidator, data: Uint8Array | string | unknown, at = '') {
   const doc = parseInput(data);
+  const inexact = inexactNumber(doc, at);
+  if (inexact)
+    throw validationError(`${ErrValidation.message}: ${inexact.path} ${inexact.message}`, [
+      inexact,
+    ]);
   if (!validator(doc)) throw validationError(ErrValidation.message, formatAjvErrors(validator));
 }
 
@@ -217,10 +257,10 @@ export const DisplayPrefs = (data: Uint8Array | string | unknown) =>
 export const ReproBlock = (data: Uint8Array | string | unknown) =>
   validate(validators.reproBlock, data);
 export const ProvenanceBlock = (data: Uint8Array | string | unknown) =>
-  validate(validators.provenanceBlock, data);
+  validate(validators.provenanceBlock, data, '/provenance');
 /** Nested contract object under ProvenanceBlock (not a top-level $def). */
 export const Contract = (data: Uint8Array | string | unknown) =>
-  validate(validators.contract, data);
+  validate(validators.contract, data, '/provenance/contract');
 /** Nested dependency item under ProvenanceBlock.dependencies. */
 export const Dependency = (data: Uint8Array | string | unknown) =>
   validate(validators.dependency, data);

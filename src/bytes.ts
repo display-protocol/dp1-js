@@ -47,9 +47,17 @@ export function utf8Decode(bytes: Uint8Array): string {
   return decoder.decode(bytes);
 }
 
-/** The text of a raw JSON document handed in as bytes or as a string. */
+// JSON text exchanged as bytes is UTF-8 (RFC 8259 §8.1). `fatal` refuses anything else: replacing
+// a bad byte with U+FFFD would sign and verify a value the document does not contain.
+const documentDecoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+/**
+ * The text of a raw JSON document handed in as bytes or as a string.
+ *
+ * @throws when the bytes are not valid UTF-8.
+ */
 export function textOf(raw: Uint8Array | string): string {
-  return isBytes(raw) ? utf8Decode(raw) : String(raw);
+  return isBytes(raw) ? documentDecoder.decode(raw) : String(raw);
 }
 
 export function concatBytes(...parts: Uint8Array[]): Uint8Array {

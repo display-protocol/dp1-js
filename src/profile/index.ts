@@ -17,6 +17,7 @@ import {
   type Signer,
 } from '../sign/index.js';
 import { isBytes, textOf } from '../bytes.js';
+import { parseDateTime } from '../datetime.js';
 import { stringifyDocument } from '../jcs/index.js';
 
 type Raw = Uint8Array | string;
@@ -119,14 +120,15 @@ function assertSubjectKey(key: unknown, kid: string) {
  */
 export function VerifiedProfileSigners(profile: Raw | Profile): string[] {
   let raw: Raw;
+  let doc: { signatures?: unknown };
   try {
     raw = toRaw(profile);
+    doc = parse(raw) as { signatures?: unknown };
   } catch {
-    // An object with no JSON form has nothing a signature could be over.
+    // No JSON form, or not UTF-8 JSON: there is nothing a signature could be over.
     return [];
   }
-  const doc = parse(raw) as { signatures?: unknown };
-  if (!Array.isArray(doc.signatures)) return [];
+  if (!Array.isArray(doc?.signatures)) return [];
   const kids: string[] = [];
   for (const sig of doc.signatures as ProfileSignature[]) {
     try {
@@ -217,7 +219,10 @@ export function AcceptProfile(
   const entryId = NormalizeID(options.entryId);
   const entryKey =
     typeof options.entryKey === 'string' && options.entryKey !== '' ? options.entryKey : undefined;
-  const legacy = entryId === undefined && entryKey !== undefined;
+  // Legacy covers an entry with no `id` at all. One whose `id` is not a UUID has an opaque
+  // producer label, and a consumer must not follow `ref` on it (§4.1).
+  const noID = options.entryId === undefined || options.entryId === null || options.entryId === '';
+  const legacy = noID && entryKey !== undefined;
   if (entryId === undefined && !legacy)
     return { accepted: false, reason: 'entry-has-no-id', verifiedSigners: [] };
 
@@ -243,7 +248,7 @@ export function AcceptProfile(
   )
     return { accepted: false, reason: 'subject-mismatch', verifiedSigners };
 
-  const updated = Date.parse(doc.updated);
+  const updated = parseDateTime(doc.updated);
   const limit = (options.now ?? new Date()).getTime() + (options.maxClockSkewMs ?? 300_000);
   if (!Number.isFinite(updated) || updated > limit)
     return { accepted: false, reason: 'updated-in-future', verifiedSigners };

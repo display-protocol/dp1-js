@@ -60,11 +60,13 @@ export function ParseChainID(s: string): ChainID {
  * the item's network, in an identity, a cache key or a document. That choice belongs to the
  * caller, which is why it is not made here.
  *
- * @throws when `chainId` is present but is not a CAIP-2 chain id.
+ * An empty string states no network either.
+ *
+ * @throws when `chainId` is present, non-empty and not a CAIP-2 chain id.
  */
 export function ContractNetwork(contract: ContractLike | null | undefined): string | undefined {
   const chainId = contract?.chainId;
-  if (chainId === undefined || chainId === null) return undefined;
+  if (chainId === undefined || chainId === null || chainId === '') return undefined;
   return ParseChainID(chainId).raw;
 }
 
@@ -78,7 +80,7 @@ export function ContractNetwork(contract: ContractLike | null | undefined): stri
  * no identity to key on. An `eip155` address is lowercased, because EVM addresses compare
  * case-insensitively; other families are kept as written.
  *
- * @throws when `chainId` is present but is not a CAIP-2 chain id.
+ * @throws when `chainId` is present, non-empty and not a CAIP-2 chain id.
  */
 export function TokenKey(contract: ContractLike | null | undefined): string | undefined {
   const network = ContractNetwork(contract);
@@ -108,7 +110,9 @@ export function missingChainIDs(items: readonly unknown[] | null | undefined): C
     if (provenance.type !== 'onChain' && provenance.type !== 'seriesRegistry') return;
     const contract = provenance.contract;
     if (!contract || contract.chain !== 'evm') return;
-    if (contract.chainId !== undefined && contract.chainId !== null) return;
+    // An empty string states no network either.
+    if (contract.chainId !== undefined && contract.chainId !== null && contract.chainId !== '')
+      return;
     findings.push({
       index,
       ...(typeof item?.id === 'string' ? { id: item.id } : {}),
