@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 2.13.0 — 2026-12-23
 
 ### Fixed: DP-1 conformance
 
@@ -16,6 +16,10 @@ relying on them.
 - Signing, verification and `JcsTransform` refuse a repeated member name; signing and
   verification refuse a document that is not a JSON object. Documents read from bytes must be
   UTF-8.
+- Verification refuses a `sig` that is not unpadded base64url (padding, the standard alphabet,
+  stray characters, a newline) and a legacy `ed25519:0x…` signature. Canonicalization, hashing,
+  signing and verification refuse a lone surrogate and a non-finite number, both of which could
+  change a signed document's content without changing its hash.
 - `AcceptProfile` no longer takes the legacy `key` path for an entry whose `id` is not a UUID.
   `updated` may be a leap second.
 - `DisplayForItem` applies `item.inlineManifest`; `DurationForItem` applies `override.duration`.
@@ -39,6 +43,9 @@ relying on them.
 - `VerifyLegacySignatureJSON(raw, trustedKeys)`: verifies a document's legacy `signature`
   (§7.1.2) against the keys you trust and returns the one that signed, with
   `ErrNoLegacySignature` and `ErrNoTrustedKeys` told apart from `ErrSigInvalid`.
+- `SignMultiAsync` and `SignProfileAsync` await a signer that returns a Promise, and
+  `NewEthereumWalletSigner` adapts a wallet's `personal_sign` (EIP-191). The type
+  `AsyncSigner` is exported. `SignMulti` and `SignProfile` are unchanged.
 - Exported from the package root: `ValidatePlaylistByFields` (picks the playlist schema a
   document's fields require), the types `DP1Playlist`, `DP1PlaylistItem`, `Signature`,
   `SignatureAlg`, `SignatureRole`, `DPVersionString`, the dynamic-query errors
@@ -52,7 +59,8 @@ relying on them.
 
 ### Changed
 
-- Nothing for existing Node callers: the signed bytes, every verification verdict, the accepted
+- Running in more places changes nothing for existing Node callers (the refusals above are the
+  only verdicts that differ from 2.12.0): the signed bytes, every verification verdict, the accepted
   key containers and the `Buffer` return values are the same. Ed25519 verification applies the
   same strict check as OpenSSL, which it used before, and as dp1-go.
 - Raw-document parameters are typed `Uint8Array | string` (a `Buffer` is a `Uint8Array`). A plain
