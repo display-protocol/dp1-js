@@ -11,6 +11,15 @@ All notable changes to this project are documented here.
   longer uses the `Buffer` global: it bundles for a browser with no polyfills, and a Worker needs
   no `nodejs_compat` flag for it. Parsing, validation, canonicalization, signing and verification
   (Ed25519 and EIP-191) and the dynamic-query client all work there.
+- `VerifyLegacySignatureJSON(raw, trustedKeys)`: verifies a document's legacy `signature`
+  (§7.1.2) against the keys you trust and returns the one that signed, with
+  `ErrNoLegacySignature` and `ErrNoTrustedKeys` told apart from `ErrSigInvalid`.
+- Exported from the package root: `ValidatePlaylistByFields` (picks the playlist schema a
+  document's fields require), the types `DP1Playlist`, `DP1PlaylistItem`, `Signature`,
+  `SignatureAlg`, `SignatureRole`, `DPVersionString`, the dynamic-query errors
+  (`ErrDynamicQuery*`) and profile names (`ProfileHTTPSJSONV1`, `ProfileGraphQLV1`).
+- `computeActiveSet` and `nextDisplayAt` accept the playlist a `PlaylistBuilder` returns; before,
+  TypeScript rejected it.
 - Exported types `RuntimeBytes`, `Ed25519PrivateKeyInput`, `Ed25519PublicKeyInput`,
   `KeyObjectLike`, `KeyDescriptorLike`. The declarations no longer need `@types/node`.
 - CI runs the test suite in Chromium and in workerd as well as on Node, and the workerd smoke test
