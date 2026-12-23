@@ -12,6 +12,7 @@ import {
   utf8Encode,
   type RuntimeBytes,
 } from '../bytes.js';
+import { parseDateTime } from '../datetime.js';
 import {
   CodedError,
   ErrNoLegacySignature,
@@ -601,7 +602,7 @@ export function VerifyMultiSignaturesJSON(raw: Raw, policy?: VerifyPolicy) {
       if (trusted && !trusted.has(canonicalKid(sig.kid))) continue;
       trustedVerified++;
       if (policy?.rejectFutureTimestamps) {
-        const ts = Date.parse(sig.ts);
+        const ts = parseDateTime(sig.ts);
         const limit = (policy.now ?? new Date()).getTime() + (policy.maxClockSkewMs ?? 300_000);
         if (!Number.isFinite(ts) || ts > limit)
           throw new Error('dp1: signature ts is in the future');

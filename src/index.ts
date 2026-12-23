@@ -388,9 +388,13 @@ export function ParseAndValidateProfile(data: Uint8Array | string) {
 export { ParseChainID, ContractNetwork, TokenKey, CheckChainIDs } from './playlist/network.js';
 export type { ChainID, ChainIDFinding, ContractLike } from './playlist/network.js';
 
+// SemVer 2.0.0: numeric identifiers carry no leading zero, and no identifier is empty.
+const semver =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-z-][0-9a-z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-z-][0-9a-z-]*))*)?(?:\+[0-9a-z-]+(?:\.[0-9a-z-]+)*)?$/i;
+
 export function ParseDPVersion(s: string) {
   if (typeof s !== 'string') throw new Error('dp1: invalid semver');
-  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:[-+].*)?$/.exec(s);
+  const match = semver.exec(s);
   if (!match) throw new Error('dp1: invalid semver');
   return { major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]), raw: s };
 }

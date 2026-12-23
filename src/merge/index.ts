@@ -41,6 +41,7 @@ type ItemLike =
   | {
       override?: string | Record<string, unknown> | null;
       display?: DisplayPrefs | null;
+      inlineManifest?: unknown;
     }
   | null
   | undefined;
@@ -190,17 +191,44 @@ function refDisplay(ref: RefLike): DisplayControls | null {
   return null;
 }
 
+function overrideObject(override: unknown): Record<string, unknown> | null {
+  const parsed: unknown = typeof override === 'string' ? JSON.parse(override) : override;
+  return isRecord(parsed) ? parsed : null;
+}
+
+function manifestDisplay(manifest: unknown): DisplayControls | null {
+  if (!isRecord(manifest) || !isRecord(manifest.controls)) return null;
+  return isRecord(manifest.controls.display)
+    ? (manifest.controls.display as DisplayControls)
+    : null;
+}
+
+/**
+ * The manifest that describes an item: the fetched `ref`, else the item's `inlineManifest`
+ * (playlists extension §3.6: `ref` is authoritative, the inline copy is the fallback).
+ */
+export function ManifestForItem<T = unknown>(
+  ref: T | null | undefined,
+  item: { inlineManifest?: T | null } | null | undefined
+): T | null {
+  return ref ?? item?.inlineManifest ?? null;
+}
+
+/**
+ * Resolve an item's display preferences, last write wins per key:
+ * defaults → `inlineManifest` → `ref` → `override.display` → `item.display`.
+ * `ref` is the fetched manifest; the inline one is read from the item.
+ */
 export function DisplayForItem(def: DefaultsLike, ref: RefLike, item: ItemLike) {
   const base = defaultsDisplay(def) ?? {};
+
+  const inlineControls = manifestDisplay(item?.inlineManifest);
+  if (inlineControls) applyDisplayJSON(base, inlineControls);
 
   const refControls = refDisplay(ref);
   if (refControls) applyDisplayJSON(base, refControls);
 
-  let override = item?.override ?? null;
-  if (typeof override === 'string') {
-    override = JSON.parse(override);
-  }
-  const overrideObj = isRecord(override) ? override : null;
+  const overrideObj = overrideObject(item?.override ?? null);
   const overrideDisplay =
     overrideObj && isRecord(overrideObj.display) ? (overrideObj.display as DisplayPrefs) : null;
   if (overrideDisplay) overlayDisplay(base, overrideDisplay);
@@ -212,17 +240,22 @@ export function DisplayForItem(def: DefaultsLike, ref: RefLike, item: ItemLike) 
 }
 
 type ScalarDefaultsLike = { duration?: unknown; license?: unknown } | null | undefined;
-type ScalarItemLike = { duration?: unknown; license?: unknown } | null | undefined;
+type ScalarItemLike =
+  | { duration?: unknown; license?: unknown; override?: unknown }
+  | null
+  | undefined;
 
 /**
  * Resolve an item's display duration in seconds: the item's own `duration`, else
- * `defaults.duration` (§2 inheritance rule). Returns `undefined` when neither is set, in which
+ * `override.duration`, else `defaults.duration` (§2 inheritance rule; same order as dp1-go). Returns `undefined` when neither is set, in which
  * case the player keeps rendering until externally instructed. Non-numeric or negative values
  * are treated as unset, as the schema forbids them.
  */
 export function DurationForItem(def: ScalarDefaultsLike, item: ScalarItemLike) {
   const valid = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
   if (valid(item?.duration)) return item.duration;
+  const override = overrideObject(item?.override ?? null);
+  if (valid(override?.duration)) return override.duration;
   if (valid(def?.duration)) return def.duration;
   return undefined;
 }

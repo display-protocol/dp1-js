@@ -54,8 +54,28 @@ function parseInput(data: Uint8Array | string | unknown): unknown {
   return data;
 }
 
+/**
+ * The path of the first number with no finite value, or `undefined`. JSON Schema has no such
+ * number (`1e400` parses as `Infinity`), and writing one back out turns it into `null`.
+ */
+function nonFinitePath(value: unknown, path = '', seen = new Set<object>()): string | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? undefined : path || '/';
+  if (!value || typeof value !== 'object' || seen.has(value)) return undefined;
+  seen.add(value);
+  for (const [key, child] of Object.entries(value)) {
+    const found = nonFinitePath(child, `${path}/${key}`, seen);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 function validate(validator: StandaloneValidator, data: Uint8Array | string | unknown) {
   const doc = parseInput(data);
+  const nonFinite = nonFinitePath(doc);
+  if (nonFinite)
+    throw validationError(ErrValidation.message, [
+      { path: nonFinite, message: 'must be a finite number' },
+    ]);
   if (!validator(doc)) throw validationError(ErrValidation.message, formatAjvErrors(validator));
 }
 

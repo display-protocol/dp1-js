@@ -108,7 +108,9 @@ export function missingChainIDs(items: readonly unknown[] | null | undefined): C
     if (provenance.type !== 'onChain' && provenance.type !== 'seriesRegistry') return;
     const contract = provenance.contract;
     if (!contract || contract.chain !== 'evm') return;
-    if (contract.chainId !== undefined && contract.chainId !== null) return;
+    // An empty string states no network either.
+    if (contract.chainId !== undefined && contract.chainId !== null && contract.chainId !== '')
+      return;
     findings.push({
       index,
       ...(typeof item?.id === 'string' ? { id: item.id } : {}),

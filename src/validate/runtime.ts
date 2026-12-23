@@ -8,8 +8,71 @@
  */
 import { fullFormats } from 'ajv-formats/dist/formats.js';
 
+const scheme = /^[a-z][a-z0-9+.-]*:/i;
+// RFC 3986 appendix A, one expression per component: the characters each may carry.
+const queryOrFragment = /^(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*$/i;
+const path = /^(?:[a-z0-9\-._~!$&'()*+,;=:@/]|%[0-9a-f]{2})*$/i;
+const userinfo = /^(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*$/i;
+const regName = /^(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*$/i;
+const ipFuture = /^v[0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+$/i;
+
+function isIPLiteral(host: string) {
+  if (ipFuture.test(host)) return true;
+  if (!/^[0-9a-f:.]+$/i.test(host)) return false;
+  try {
+    new URL(`http://[${host}]`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isAuthority(authority: string) {
+  const at = authority.indexOf('@');
+  if (at >= 0 && !userinfo.test(authority.slice(0, at))) return false;
+  const hostPort = authority.slice(at + 1);
+  const literal = /^\[([^\]]*)\](?::\d*)?$/.exec(hostPort);
+  if (literal) return isIPLiteral(literal[1]);
+  return regName.test(hostPort.replace(/:\d*$/, ''));
+}
+
+/**
+ * The `uri` format: an RFC 3986 `URI`, which has a scheme. `ajv-formats` refuses an empty path
+ * (`a:`) and reads `//host` as a path when the authority is malformed (`https://x:abc/`).
+ */
+function isURI(value: string) {
+  const prefix = scheme.exec(value);
+  if (!prefix) return false;
+  let rest = value.slice(prefix[0].length);
+  for (const delimiter of ['#', '?']) {
+    const at = rest.indexOf(delimiter);
+    if (at < 0) continue;
+    if (!queryOrFragment.test(rest.slice(at + 1))) return false;
+    rest = rest.slice(0, at);
+  }
+  if (!rest.startsWith('//')) return path.test(rest);
+  const slash = rest.indexOf('/', 2);
+  const end = slash < 0 ? rest.length : slash;
+  return isAuthority(rest.slice(2, end)) && path.test(rest.slice(end));
+}
+
+// The RFC 3339 §5.6 shape. `ajv-formats` also takes a space for `T` and `+0000` / `+00` offsets.
+const dateTimeShape = /^\d{4}-\d\d-\d\dt\d\d:\d\d:\d\d(?:\.\d+)?(?:z|[+-]\d\d:\d\d)$/i;
+const ajvDateTime = fullFormats['date-time'] as {
+  validate: (value: string) => boolean;
+  compare: (a: string, b: string) => number | undefined;
+};
+
 /** Format map keyed exactly as the generated code indexes it (`formats["date-time"]`). */
-export const formats = fullFormats;
+export const formats = {
+  ...fullFormats,
+  uri: isURI,
+  'date-time': {
+    ...ajvDateTime,
+    // ajv still checks the ranges: month lengths, hours, leap seconds.
+    validate: (value: string) => dateTimeShape.test(value) && ajvDateTime.validate(value),
+  },
+};
 
 /**
  * Unicode code point count, the length JSON Schema's `minLength` / `maxLength` are defined

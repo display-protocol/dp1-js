@@ -63,6 +63,10 @@ const ajv = addFormats(
   })
 );
 
+// RFC 4122 string form. `ajv-formats` also takes a `urn:uuid:` prefix, which is a URN, not a
+// UUID. A regex format is inlined into the generated code, so it is set here, not in runtime.ts.
+ajv.addFormat('uuid', /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i);
+
 const schemas = [
   playlist,
   playlistGroup,

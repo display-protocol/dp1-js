@@ -4,6 +4,28 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+### Fixed: DP-1 conformance
+
+Some inputs that were accepted are now refused. Check stored documents with this version before
+relying on them.
+
+- `Validate*`, `ParseAndValidate*` and builders refuse a non-finite number (`1e400`,
+  `Infinity`, `NaN`), a `uuid` written as `urn:uuid:…`, a `date-time` with a space for `T` or a
+  `+0000` / `+00` offset, and a `uri` with a malformed authority (`https://x:abc/`). `a:` is now
+  accepted as a `uri`.
+- Signing, verification and `JcsTransform` refuse a repeated member name; signing and
+  verification refuse a document that is not a JSON object. Documents read from bytes must be
+  UTF-8.
+- `AcceptProfile` no longer takes the legacy `key` path for an entry whose `id` is not a UUID.
+  `updated` may be a leap second.
+- `DisplayForItem` applies `item.inlineManifest`; `DurationForItem` applies `override.duration`.
+  New: `ManifestForItem`.
+- dynamicQuery: a template that cannot be replaced (`{{constructor}}`, `{{ limit }}`) skips the
+  query; every redirect target is held to the endpoint policy (at most 5); CGNAT, benchmarking,
+  multicast, reserved and NAT64-mapped private addresses are refused; any non-empty `errors`
+  fails a GraphQL response; an item with a `seriesId` too large for a number is discarded.
+- `ParseDPVersion` accepts SemVer only; `CheckChainIDs` reports an empty `chainId`.
+
 ### Added
 
 - **Runs in web browsers and on Cloudflare Workers, as well as Node, from the same build.** The
