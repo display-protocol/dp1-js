@@ -1,5 +1,6 @@
 import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
+import { bytesOf } from '../support/bytes.js';
 import {
   computeActiveSet,
   nextDisplayAt,
@@ -9,12 +10,27 @@ import {
 } from '../../src/index.js';
 import { PlaylistWithPlaylistsExtension } from '../../src/validate/index.js';
 
-const originalTz = process.env.TZ;
+// Only Node lets a test choose the device time zone, through `process.env.TZ`. A browser keeps
+// the machine's zone and workerd is always UTC, so the one test that needs to pin it is skipped
+// where setting the variable changes nothing.
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+const originalTz = env?.TZ;
 
-afterEach(() => {
-  if (originalTz === undefined) delete process.env.TZ;
-  else process.env.TZ = originalTz;
-});
+function restoreTz() {
+  if (!env) return;
+  if (originalTz === undefined) delete env.TZ;
+  else env.TZ = originalTz;
+}
+
+function canSetTimeZone() {
+  if (!env) return false;
+  env.TZ = 'Pacific/Kiritimati'; // UTC+14, no zone a CI machine runs in
+  const moved = new Date(2026, 0, 1).getTimezoneOffset() === -840;
+  restoreTz();
+  return moved;
+}
+
+afterEach(restoreTz);
 
 function dailyPlaylist(items: Playlist['items']): Playlist {
   return {
@@ -88,8 +104,8 @@ test('parseDisplayAt_DST_fold_resolves_to_earlier_instant', () => {
   assert.equal(resolved.toISOString(), '2025-11-02T05:30:00.000Z'); // EDT (earlier)
 });
 
-test('parseDisplayAt_without_timezone_uses_device_local', () => {
-  process.env.TZ = 'UTC';
+test.skipIf(!canSetTimeZone())('parseDisplayAt_without_timezone_uses_device_local', () => {
+  env!.TZ = 'UTC';
   const parsed = parseDisplayAt('2026-07-21T00:00:00');
   assert.equal(parsed.toISOString(), '2026-07-21T00:00:00.000Z');
 });
@@ -347,7 +363,7 @@ test('PlaylistWithPlaylistsExtension_accepts_spec_displayAt_formats', () => {
     ],
   });
 
-  assert.doesNotThrow(() => PlaylistWithPlaylistsExtension(Buffer.from(payload)));
+  assert.doesNotThrow(() => PlaylistWithPlaylistsExtension(bytesOf(payload)));
 });
 
 test('PlaylistWithPlaylistsExtension_rejects_date_only_and_compact_offset', () => {
@@ -382,8 +398,8 @@ test('PlaylistWithPlaylistsExtension_rejects_date_only_and_compact_offset', () =
     ],
   });
 
-  assert.throws(() => PlaylistWithPlaylistsExtension(Buffer.from(dateOnly)));
-  assert.throws(() => PlaylistWithPlaylistsExtension(Buffer.from(compact)));
+  assert.throws(() => PlaylistWithPlaylistsExtension(bytesOf(dateOnly)));
+  assert.throws(() => PlaylistWithPlaylistsExtension(bytesOf(compact)));
 });
 
 test('computeActiveSet_all_future_without_evergreen_returns_empty', () => {

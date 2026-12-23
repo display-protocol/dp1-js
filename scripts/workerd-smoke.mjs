@@ -1,10 +1,15 @@
 /**
- * End-to-end smoke test on the runtime that broke: Cloudflare's workerd.
+ * End-to-end smoke test of the published package on Cloudflare's workerd, with no Node
+ * compatibility at all.
  *
- * Builds the package, installs it into a throwaway Worker project, runs `wrangler dev --local`,
- * and asserts that building + validating a playlist answers 200 instead of
- * `Code generation from strings disallowed for this context` (display-protocol/dp1-js#24).
- * A Node test suite cannot catch this: `new Function` is legal in Node.
+ * Builds the package, installs it into a throwaway Worker project that sets no `nodejs_compat`
+ * flag, runs `wrangler dev --local`, and asserts two things a Node test suite cannot:
+ *
+ * - building + validating a playlist answers 200 instead of `Code generation from strings
+ *   disallowed for this context` (display-protocol/dp1-js#24) — `new Function` is legal in Node;
+ * - the package bundles and signs, verifies and canonicalizes with no `node:` module and no
+ *   `Buffer` — wrangler refuses to bundle a Node built-in for a Worker without the flag, and
+ *   the Worker reports that it has no `Buffer` global.
  *
  * Usage: `node scripts/workerd-smoke.mjs` (needs network access for the wrangler install).
  */
@@ -25,7 +30,26 @@ const WORKER_SOURCE = `import {
   ProvenanceBuilder,
   ParseAndValidatePlaylist,
   ValidateRefManifest,
+  JcsTransform,
+  SignMultiEd25519,
+  SignMultiEIP191,
+  VerifyPlaylistSignatures,
+  VerifyLegacyEd25519,
+  SignLegacyEd25519,
 } from 'dp1-js';
+
+const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+const unhex = text => Uint8Array.from(text.match(/../g), pair => parseInt(pair, 16));
+// PKCS#8 and SPKI DER of the RFC 8032 section 7.1 test key 1.
+const seed = '9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60';
+const privateKey = unhex('302e020100300506032b657004220420' + seed);
+const publicKey = {
+  key: unhex(
+    '302a300506032b6570032100d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a'
+  ),
+  format: 'der',
+  type: 'spki',
+};
 
 const signatures = [
   {
@@ -54,8 +78,38 @@ function item(standard) {
 }
 
 export default {
-  fetch(request) {
+  async fetch(request) {
     const { pathname } = new URL(request.url);
+
+    // Canonicalize, sign and verify with both algorithms, on a runtime with no Node built-ins.
+    if (pathname === '/sign') {
+      const body = { dpVersion: '1.1.0', title: 't', items: [{ source: 'https://a' }] };
+      const raw = JSON.stringify(body);
+      const ts = '2025-01-01T00:00:00Z';
+      const ed = await SignMultiEd25519(raw, privateKey, 'curator', ts);
+      const eth = await SignMultiEIP191(raw, new Uint8Array(32).fill(7), 1, 'feed', ts);
+      const signed = JSON.stringify({ ...body, signatures: [ed, eth] });
+      const tampered = signed.replace('"title":"t"', '"title":"u"');
+      const legacy = SignLegacyEd25519(raw, privateKey);
+      VerifyLegacyEd25519(raw, legacy, publicKey);
+      const canonical = JcsTransform('{"b":1,"a":2}');
+      return Response.json({
+        hasBuffer: typeof globalThis.Buffer !== 'undefined',
+        hasProcess: typeof globalThis.process !== 'undefined',
+        canonical: new TextDecoder().decode(canonical),
+        canonicalType: canonical.constructor.name,
+        kid: ed.kid,
+        legacy,
+        verified: VerifyPlaylistSignatures(signed)[0],
+        tamperedVerified: VerifyPlaylistSignatures(tampered)[0],
+        parsed: ParseAndValidatePlaylist(signed).title,
+        generatedId: new PlaylistBuilder()
+          .dpVersion('1.1.0')
+          .title('t')
+          .addItem(item('erc721'))
+          .build().id,
+      });
+    }
 
     // A rejection must still carry the { path, message } details consumers read.
     if (pathname === '/invalid') {
@@ -93,8 +147,7 @@ export default {
 
 const WRANGLER_CONFIG = `name = "dp1-worker-smoke"
 main = "src/index.js"
-compatibility_date = "2026-06-24"
-compatibility_flags = ["nodejs_compat"]
+compatibility_date = "2024-09-01"
 `;
 
 function run(command, args, options = {}) {
@@ -180,6 +233,28 @@ try {
   const badFormat = await (await fetch(`${base}/badformat`)).json();
   assert(badFormat?.details?.[0]?.path === '/created', 'format check did not run', badFormat);
   console.log(`workerd-smoke: GET /badformat -> ${JSON.stringify(badFormat)}`);
+
+  const signResponse = await fetch(`${base}/sign`);
+  const sign = await signResponse.json().catch(() => null);
+  assert(
+    signResponse.status === 200,
+    `GET /sign returned ${signResponse.status}`,
+    sign ?? (await readFile(logPath, 'utf8')).slice(-2000)
+  );
+  assert(sign.hasBuffer === false, 'the Worker has a Buffer global: it is not Node-free', sign);
+  assert(sign.canonical === '{"a":2,"b":1}', 'JCS output is wrong', sign);
+  assert(sign.canonicalType === 'Uint8Array', 'JCS did not return a Uint8Array', sign);
+  // did:key of the RFC 8032 test key, and its legacy signature over this document.
+  assert(
+    sign.kid === 'did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw',
+    'unexpected did:key for the RFC 8032 test key',
+    sign
+  );
+  assert(/^ed25519:[0-9a-f]{128}$/.test(sign.legacy), 'legacy signature is malformed', sign);
+  assert(sign.verified === true, 'signatures made in the Worker did not verify', sign);
+  assert(sign.tamperedVerified === false, 'a tampered document verified', sign);
+  assert(sign.parsed === 't', 'the signed playlist did not parse', sign);
+  console.log(`workerd-smoke: GET /sign -> ${JSON.stringify(sign)}`);
 
   console.log('workerd-smoke: OK');
 } finally {

@@ -9,6 +9,7 @@ import {
   PlaylistWithPlaylistsExtension,
   type RequireSignaturesOptions,
 } from './index.js';
+import { isBytes, textOf } from '../bytes.js';
 
 const playlistFields = [
   'note',
@@ -41,13 +42,13 @@ function anyItemHas(items: unknown, fields: readonly string[]) {
  * needs the playlists extension, whose core bundle allows it when `dynamicQuery` is present.
  */
 export function PlaylistByFields(
-  data: Buffer | string | unknown,
+  data: Uint8Array | string | unknown,
   options?: RequireSignaturesOptions
 ): void {
   let doc: unknown = data;
-  if (typeof data === 'string' || Buffer.isBuffer(data)) {
+  if (typeof data === 'string' || isBytes(data)) {
     try {
-      doc = JSON.parse(data.toString());
+      doc = JSON.parse(textOf(data));
     } catch {
       // Let the core validator report the JSON error in its usual shape.
       return Playlist(data, options);

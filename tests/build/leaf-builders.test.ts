@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { bytesOf } from '../support/bytes.js';
 import {
   ArtistBuilder,
   ControlsBuilder,
@@ -176,12 +177,9 @@ test('NoteBuilder enforces text length and duration', () => {
 test('ValidatePlaylist rejects empty items without signatures option path', () => {
   assert.throws(
     () =>
-      ValidatePlaylist(
-        Buffer.from(JSON.stringify({ dpVersion: '1.1.0', title: 'Empty', items: [] })),
-        {
-          requireSignatures: false,
-        }
-      ),
+      ValidatePlaylist(bytesOf(JSON.stringify({ dpVersion: '1.1.0', title: 'Empty', items: [] })), {
+        requireSignatures: false,
+      }),
     isValidationError
   );
 });

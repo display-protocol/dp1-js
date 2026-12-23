@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { generateKeyPairSync } from 'node:crypto';
+import { bytesOf, filled, base64urlEncode, utf8Decode } from '../support/bytes.js';
+import { generateEd25519KeyPair } from '../support/keys.js';
 import {
   SignMultiEd25519,
   SignMultiEIP191,
@@ -13,8 +14,8 @@ import {
 import { ErrUnsupportedAlg, ErrNoSignatures } from '../../src/errors.js';
 
 test('MultiSigRoundTrip', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from(
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf(
     '{"dpVersion":"1.1.0","title":"Multi","items":[{"source":"https://example.com"}]}'
   );
   const sig = await SignMultiEd25519(raw, privateKey, 'curator', '2025-01-01T00:00:00Z');
@@ -25,7 +26,7 @@ test('VerifyMultiEd25519_unsupportedAlg', () => {
   assert.throws(
     () =>
       VerifyMultiEd25519(
-        Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'),
+        bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}'),
         {
           alg: 'eip191',
           kid: 'did:key:z',
@@ -38,23 +39,23 @@ test('VerifyMultiEd25519_unsupportedAlg', () => {
 });
 
 test('VerifyMultiEd25519_kidNotDidKey', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
   const sig = await SignMultiEd25519(raw, privateKey, 'feed', '2025-01-01T00:00:00Z');
   assert.throws(() => VerifyMultiEd25519(raw, { ...sig, kid: 'did:web:example.com#key1' }));
 });
 
 test('VerifyMultiEd25519_wrongSigBytes', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
   const sig = await SignMultiEd25519(raw, privateKey, 'feed', '2025-01-01T00:00:00Z');
-  sig.sig = Buffer.from(new Uint8Array(64)).toString('base64url');
+  sig.sig = base64urlEncode(new Uint8Array(64));
   assert.throws(() => VerifyMultiEd25519(raw, sig));
 });
 
 test('SignMultiEd25519_rejectsMismatchedKidOverride', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
   await assert.rejects(
     () => SignMultiEd25519(raw, privateKey, 'feed', '2025-01-01T00:00:00Z', 'did:key:z123'),
     err => err instanceof Error && err.message.includes('kid override must match')
@@ -62,7 +63,7 @@ test('SignMultiEd25519_rejectsMismatchedKidOverride', async () => {
 });
 
 test('VerifyMultiSignaturesJSON_wrappersMatch', () => {
-  const raw = Buffer.from(
+  const raw = bytesOf(
     '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}],"signatures":[{"alg":"ed25519","kid":"did:key:z","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:' +
       'a'.repeat(64) +
       '","role":"feed","sig":"abc"}]}'
@@ -78,30 +79,28 @@ test('VerifyMultiSignaturesJSON_wrappersMatch', () => {
 
 test('VerifyPlaylistSignatures_empty', () => {
   assert.throws(
-    () => VerifyPlaylistSignatures(Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[]}')),
+    () => VerifyPlaylistSignatures(bytesOf('{"dpVersion":"1.1.0","title":"x","items":[]}')),
     ErrNoSignatures
   );
-  assert.throws(() => VerifyPlaylistSignatures(Buffer.from('{"signatures":[]}')), ErrNoSignatures);
+  assert.throws(() => VerifyPlaylistSignatures(bytesOf('{"signatures":[]}')), ErrNoSignatures);
 });
 
 test('VerifyPlaylistSignatures_invalidJSON', () => {
-  assert.throws(() => VerifyPlaylistSignatures(Buffer.from('{')));
+  assert.throws(() => VerifyPlaylistSignatures(bytesOf('{')));
 });
 
 test('VerifyPlaylistSignatures_allValid', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
   const sig = await SignMultiEd25519(raw, privateKey, 'curator', '2025-01-01T00:00:00Z');
-  const doc = Buffer.from(
-    JSON.stringify({ ...JSON.parse(raw.toString('utf8')), signatures: [sig] })
-  );
+  const doc = bytesOf(JSON.stringify({ ...JSON.parse(utf8Decode(raw)), signatures: [sig] }));
   const [ok, failed] = VerifyPlaylistSignatures(doc);
   assert.equal(ok, true);
   assert.equal(failed, null);
 });
 
 test('VerifyPlaylistSignatures_unsupportedAlg', () => {
-  const raw = Buffer.from(
+  const raw = bytesOf(
     '{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}],"signatures":[{"alg":"eip191","kid":"did:key:z","ts":"2025-01-01T00:00:00Z","payload_hash":"sha256:' +
       'a'.repeat(64) +
       '","role":"feed","sig":"abc"}]}'
@@ -112,21 +111,19 @@ test('VerifyPlaylistSignatures_unsupportedAlg', () => {
 });
 
 test('VerifyPlaylistSignatures_firstOkSecondBad', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
   const sig = await SignMultiEd25519(raw, privateKey, 'curator', '2025-01-01T00:00:00Z');
-  const bad = { ...sig, sig: Buffer.from(new Uint8Array(64)).toString('base64url') };
-  const doc = Buffer.from(
-    JSON.stringify({ ...JSON.parse(raw.toString('utf8')), signatures: [sig, bad] })
-  );
+  const bad = { ...sig, sig: base64urlEncode(new Uint8Array(64)) };
+  const doc = bytesOf(JSON.stringify({ ...JSON.parse(utf8Decode(raw)), signatures: [sig, bad] }));
   const [ok, failed] = VerifyPlaylistSignatures(doc);
   assert.equal(ok, false);
   assert.equal(failed?.length, 1);
 });
 
 test('VerifyMultiWrongHash', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf('{"dpVersion":"1.1.0","title":"x","items":[{"source":"https://a"}]}');
   const sig = await SignMultiEd25519(raw, privateKey, 'feed', '2025-01-01T00:00:00Z');
   sig.payload_hash = 'sha256:' + '00' + sig.payload_hash.slice(9);
   assert.throws(() => VerifyMultiEd25519(raw, sig));
@@ -135,10 +132,10 @@ test('VerifyMultiWrongHash', async () => {
 // R7: trust policy and role enum
 
 async function signedBy(role: string, ts = '2025-01-01T00:00:00Z') {
-  const { privateKey } = generateKeyPairSync('ed25519');
+  const { privateKey } = generateEd25519KeyPair();
   const body = { title: 'x' };
-  const sig = await SignMultiEd25519(Buffer.from(JSON.stringify(body)), privateKey, role, ts);
-  return { raw: Buffer.from(JSON.stringify({ ...body, signatures: [sig] })), sig };
+  const sig = await SignMultiEd25519(bytesOf(JSON.stringify(body)), privateKey, role, ts);
+  return { raw: bytesOf(JSON.stringify({ ...body, signatures: [sig] })), sig };
 }
 
 test('VerifyMultiSignaturesJSON_withoutPolicyOnlyProvesIntegrity', async () => {
@@ -163,8 +160,8 @@ test('VerifyMultiSignaturesJSON_rejectsFutureTimestamps', async () => {
 });
 
 test('SignMulti_rejectsUnknownRoleAndAcceptsPublisher', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from('{"a":1}');
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf('{"a":1}');
   await assert.rejects(
     async () => SignMultiEd25519(raw, privateKey, 'admin', '2025-01-01T00:00:00Z'),
     /not allowed for a playlist/
@@ -190,12 +187,12 @@ test('SignMulti_rejectsUnknownRoleAndAcceptsPublisher', async () => {
 });
 
 test('VerifyMultiSignaturesJSON_untrustedCoSignerDoesNotFailTrustedDocument', async () => {
-  const { privateKey: k1 } = generateKeyPairSync('ed25519');
-  const { privateKey: k2 } = generateKeyPairSync('ed25519');
-  const body = Buffer.from(JSON.stringify({ title: 'x' }));
+  const { privateKey: k1 } = generateEd25519KeyPair();
+  const { privateKey: k2 } = generateEd25519KeyPair();
+  const body = bytesOf(JSON.stringify({ title: 'x' }));
   const feed = await SignMultiEd25519(body, k1, 'feed', '2025-01-01T00:00:00Z');
   const agent = await SignMultiEd25519(body, k2, 'agent', '2025-01-01T00:00:00Z');
-  const raw = Buffer.from(JSON.stringify({ title: 'x', signatures: [feed, agent] }));
+  const raw = bytesOf(JSON.stringify({ title: 'x', signatures: [feed, agent] }));
   const policy = { trustedKids: [feed.kid] };
   assert.equal(VerifyMultiSignaturesJSON(raw, policy)[0], true);
   // only an untrusted signer: valid, but nothing trusted verified
@@ -203,19 +200,19 @@ test('VerifyMultiSignaturesJSON_untrustedCoSignerDoesNotFailTrustedDocument', as
   assert.equal(ok, false);
   assert.match(String(err?.message), /trusted kid/);
   // a tampered signature still fails the document
-  const bad = Buffer.from(
+  const bad = bytesOf(
     JSON.stringify({ title: 'x', signatures: [feed, { ...agent, sig: feed.sig }] })
   );
   assert.equal(VerifyMultiSignaturesJSON(bad, policy)[0], false);
 });
 
 test('VerifyMultiSignaturesJSON_untrustedFutureCoSignerIsIgnored', async () => {
-  const { privateKey: k1 } = generateKeyPairSync('ed25519');
-  const { privateKey: k2 } = generateKeyPairSync('ed25519');
-  const body = Buffer.from(JSON.stringify({ title: 'x' }));
+  const { privateKey: k1 } = generateEd25519KeyPair();
+  const { privateKey: k2 } = generateEd25519KeyPair();
+  const body = bytesOf(JSON.stringify({ title: 'x' }));
   const feed = await SignMultiEd25519(body, k1, 'feed', '2025-01-01T00:00:00Z');
   const other = await SignMultiEd25519(body, k2, 'agent', '2099-01-01T00:00:00Z');
-  const raw = Buffer.from(JSON.stringify({ title: 'x', signatures: [feed, other] }));
+  const raw = bytesOf(JSON.stringify({ title: 'x', signatures: [feed, other] }));
   const [ok] = VerifyMultiSignaturesJSON(raw, {
     trustedKids: [feed.kid],
     rejectFutureTimestamps: true,
@@ -225,10 +222,10 @@ test('VerifyMultiSignaturesJSON_untrustedFutureCoSignerIsIgnored', async () => {
 });
 
 test('VerifyMultiSignaturesJSON_trustedKidsMatchDidPkhCaseInsensitively', async () => {
-  const key = Buffer.alloc(32, 0x11);
-  const body = Buffer.from(JSON.stringify({ title: 'x' }));
+  const key = filled(32, 0x11);
+  const body = bytesOf(JSON.stringify({ title: 'x' }));
   const sig = await SignMultiEIP191(body, key, 1, 'feed', '2025-01-01T00:00:00Z');
-  const raw = Buffer.from(JSON.stringify({ title: 'x', signatures: [sig] }));
+  const raw = bytesOf(JSON.stringify({ title: 'x', signatures: [sig] }));
   const lower =
     sig.kid.slice(0, 'did:pkh:eip155:1:'.length) +
     sig.kid.slice('did:pkh:eip155:1:'.length).toLowerCase();

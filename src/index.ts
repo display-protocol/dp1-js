@@ -15,6 +15,7 @@ import * as validate from './validate/index.js';
 import type { RequireSignaturesOptions } from './validate/index.js';
 import { parsePlaylist } from './playlist/index.js';
 import { PlaylistByFields } from './validate/playlist-by-fields.js';
+import { textOf } from './bytes.js';
 export * from './sign/index.js';
 export {
   parsePlaylist,
@@ -240,9 +241,9 @@ export function parseDP1Playlist(
   }
 }
 
-function decodeJSON(data: Buffer | string, label: string) {
+function decodeJSON(data: Uint8Array | string, label: string) {
   try {
-    return JSON.parse(Buffer.isBuffer(data) ? data.toString('utf8') : String(data));
+    return JSON.parse(textOf(data));
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`dp1: decode ${label}: ${message}`);
@@ -264,7 +265,7 @@ function assertArray(value: unknown, field: string, label: string) {
   if (!Array.isArray(value)) throw new Error(`dp1: decode ${label}: field ${field} must be array`);
 }
 
-export function ParseAndValidatePlaylist(data: Buffer | string) {
+export function ParseAndValidatePlaylist(data: Uint8Array | string) {
   try {
     PlaylistByFields(data);
   } catch (err) {
@@ -281,7 +282,7 @@ export function ParseAndValidatePlaylist(data: Buffer | string) {
   return doc;
 }
 
-export function ParseAndValidatePlaylistWithPlaylistsExtension(data: Buffer | string) {
+export function ParseAndValidatePlaylistWithPlaylistsExtension(data: Uint8Array | string) {
   try {
     SchemaHooks.PlaylistWithPlaylistsExtensionSchemaValidate(data);
   } catch (err) {
@@ -301,7 +302,7 @@ export function ParseAndValidatePlaylistWithPlaylistsExtension(data: Buffer | st
  * (`ChannelBuilder`, `ValidateChannel`, `VerifyChannelSignatures`). Retained for
  * backward compatibility and dp1-go parity; scheduled for removal in the next major.
  */
-export function ParseAndValidatePlaylistGroup(data: Buffer | string) {
+export function ParseAndValidatePlaylistGroup(data: Uint8Array | string) {
   try {
     SchemaHooks.PlaylistGroupSchemaValidate(data);
   } catch (err) {
@@ -315,7 +316,7 @@ export function ParseAndValidatePlaylistGroup(data: Buffer | string) {
   return doc;
 }
 
-export function ParseAndValidateRefManifest(data: Buffer | string) {
+export function ParseAndValidateRefManifest(data: Uint8Array | string) {
   try {
     SchemaHooks.RefManifestSchemaValidate(data);
   } catch (err) {
@@ -329,7 +330,7 @@ export function ParseAndValidateRefManifest(data: Buffer | string) {
   return doc;
 }
 
-export function ParseAndValidateChannel(data: Buffer | string) {
+export function ParseAndValidateChannel(data: Uint8Array | string) {
   try {
     SchemaHooks.ChannelExtensionSchemaValidate(data);
   } catch (err) {
@@ -349,7 +350,7 @@ export function ParseAndValidateChannel(data: Buffer | string) {
  * Schema-validate a signed Profile (core `profile.md`) and return it. Schema only: whether
  * it counts for a referring entry is `AcceptProfile`'s question.
  */
-export function ParseAndValidateProfile(data: Buffer | string) {
+export function ParseAndValidateProfile(data: Uint8Array | string) {
   try {
     SchemaHooks.ProfileSchemaValidate(data);
   } catch (err) {

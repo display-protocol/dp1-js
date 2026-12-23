@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { bytesOf } from './support/bytes.js';
 import {
   parseDP1Playlist,
   parseChannel,
@@ -66,35 +67,35 @@ test('parse helpers validate against the published schema', () => {
 
 test('ParseAndValidatePlaylist_schemaRejectsInvalidDoc', () => {
   assert.throws(
-    () => ParseAndValidatePlaylist(Buffer.from('{"dpVersion":"1.1.0","title":"","items":[]}')),
+    () => ParseAndValidatePlaylist(bytesOf('{"dpVersion":"1.1.0","title":"","items":[]}')),
     isPlaylistInvalid
   );
 });
 
 test('ParseAndValidatePlaylistWithPlaylistsExtension', () => {
   assert.throws(
-    () => ParseAndValidatePlaylistWithPlaylistsExtension(Buffer.from('{}')),
+    () => ParseAndValidatePlaylistWithPlaylistsExtension(bytesOf('{}')),
     isCode(ErrorCode.PlaylistInvalid)
   );
 });
 
 test('ParseAndValidatePlaylistGroup', () => {
   assert.throws(
-    () => ParseAndValidatePlaylistGroup(Buffer.from('{}')),
+    () => ParseAndValidatePlaylistGroup(bytesOf('{}')),
     isCode(ErrorCode.PlaylistGroupInvalid)
   );
 });
 
 test('ParseAndValidateRefManifest', () => {
   assert.throws(
-    () => ParseAndValidateRefManifest(Buffer.from('{}')),
+    () => ParseAndValidateRefManifest(bytesOf('{}')),
     isCode(ErrorCode.RefManifestInvalid)
   );
 });
 
 test('ParseAndValidateRefManifest_artistProfile', () => {
   const withArtist = (a: unknown) =>
-    Buffer.from(
+    bytesOf(
       JSON.stringify({
         refVersion: '1.1.0',
         id: 'r',
@@ -147,14 +148,14 @@ test('ParseAndValidateRefManifest_artistProfile', () => {
 });
 
 test('ParseAndValidateChannel', () => {
-  assert.throws(() => ParseAndValidateChannel(Buffer.from('{}')), isCode(ErrorCode.ChannelInvalid));
+  assert.throws(() => ParseAndValidateChannel(bytesOf('{}')), isCode(ErrorCode.ChannelInvalid));
 });
 
 test('ParseAndValidate_decodeErrors', () => {
-  assert.throws(() => ParseAndValidatePlaylist(Buffer.from('{')), isPlaylistInvalid);
-  assert.throws(() => ParseAndValidatePlaylistGroup(Buffer.from('{')));
-  assert.throws(() => ParseAndValidateRefManifest(Buffer.from('{')));
-  assert.throws(() => ParseAndValidateChannel(Buffer.from('{')));
+  assert.throws(() => ParseAndValidatePlaylist(bytesOf('{')), isPlaylistInvalid);
+  assert.throws(() => ParseAndValidatePlaylistGroup(bytesOf('{')));
+  assert.throws(() => ParseAndValidateRefManifest(bytesOf('{')));
+  assert.throws(() => ParseAndValidateChannel(bytesOf('{')));
 });
 
 test('ParseDPVersion', () => {
@@ -191,7 +192,7 @@ test('read path picks the schema from the playlist fields, as build() does', () 
   assert.equal(parseDP1Playlist(built, unsigned).error, null);
   const signed = { ...built, signature: `ed25519:${'0'.repeat(128)}` };
   assert.deepEqual(ParseAndValidatePlaylist(JSON.stringify(signed)), signed);
-  assert.deepEqual(ParseAndValidatePlaylist(Buffer.from(JSON.stringify(signed))), signed);
+  assert.deepEqual(ParseAndValidatePlaylist(bytesOf(JSON.stringify(signed))), signed);
 
   // Empty items is only allowed together with dynamicQuery.
   const { dynamicQuery: _dq, ...noQuery } = signed;

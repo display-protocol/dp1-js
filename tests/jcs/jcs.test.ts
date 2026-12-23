@@ -1,9 +1,10 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { bytesOf, utf8Decode } from '../support/bytes.js';
 import { JcsTransform } from '../../src/index.js';
 
 test('Transform_ObjectKeyOrder', () => {
-  const out = JcsTransform(Buffer.from('{"b":1,"a":2}')).toString('utf8');
+  const out = utf8Decode(JcsTransform(bytesOf('{"b":1,"a":2}')));
   assert.equal(out, '{"a":2,"b":1}');
 });
 
@@ -28,26 +29,26 @@ test('Transform_okCases', () => {
     ],
   ] as const;
   for (const [, input, want] of cases) {
-    const out = JcsTransform(Buffer.from(input)).toString('utf8');
+    const out = utf8Decode(JcsTransform(bytesOf(input)));
     assert.equal(out, want);
   }
 });
 
 test('Transform_invalidJSON', () => {
   for (const input of ['{"a":', 'undefined', '{"a":1,}']) {
-    assert.throws(() => JcsTransform(Buffer.from(input)));
+    assert.throws(() => JcsTransform(bytesOf(input)));
   }
 });
 
 test('Transform_idempotent', () => {
-  const inBuf = Buffer.from('{"b":[{"y":2,"x":1}],"a":0}');
+  const inBuf = bytesOf('{"b":[{"y":2,"x":1}],"a":0}');
   const first = JcsTransform(inBuf);
   const second = JcsTransform(first);
-  assert.equal(first.toString('utf8'), second.toString('utf8'));
+  assert.equal(utf8Decode(first), utf8Decode(second));
 });
 
 test('Transform_whitespace_stripped', () => {
-  const out = JcsTransform(Buffer.from('{\n  "b" : 2 ,\n  "a" : 1\n}')).toString('utf8');
+  const out = utf8Decode(JcsTransform(bytesOf('{\n  "b" : 2 ,\n  "a" : 1\n}')));
   assert.equal(out, '{"a":1,"b":2}');
 });
 
@@ -56,7 +57,7 @@ test('Transform_deepNesting', () => {
   inText += '{"k":'.repeat(49);
   inText += '0';
   inText += '}'.repeat(50);
-  const out = JcsTransform(Buffer.from(inText));
+  const out = JcsTransform(bytesOf(inText));
   const out2 = JcsTransform(out);
-  assert.equal(out.toString('utf8'), out2.toString('utf8'));
+  assert.equal(utf8Decode(out), utf8Decode(out2));
 });

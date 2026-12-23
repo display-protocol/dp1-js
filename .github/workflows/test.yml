@@ -35,14 +35,13 @@ jobs:
           slug: display-protocol/dp1-js
           flags: unittests
 
-  workerd_smoke:
+  browser_test:
     runs-on: ubuntu-latest
-    name: Cloudflare Workers (workerd) Smoke Test
-    # `wrangler dev` is a long-running process; cap it rather than lean on the 6h default.
+    name: Browser Tests (Chromium)
     timeout-minutes: 15
 
-    # Node cannot catch a regression here: `new Function` is legal in Node, so validation only
-    # breaks on runtimes that forbid dynamic codegen (display-protocol/dp1-js#24).
+    # The package must run with no Node built-ins and no `Buffer`. Node cannot show that it does:
+    # there every one of them exists. A real browser has none.
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -57,5 +56,56 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build and validate inside workerd
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the test suite in Chromium
+        run: npm run test:browser
+
+  workers_test:
+    runs-on: ubuntu-latest
+    name: Cloudflare Workers Tests (workerd)
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the test suite in workerd
+        run: npm run test:workers
+
+  workerd_smoke:
+    runs-on: ubuntu-latest
+    name: Cloudflare Workers (workerd) Smoke Test
+    # `wrangler dev` is a long-running process; cap it rather than lean on the 6h default.
+    timeout-minutes: 15
+
+    # The built package, on a Worker with no `nodejs_compat` flag. Node cannot catch a regression
+    # here: `new Function` is legal in Node (display-protocol/dp1-js#24), and so is every Node
+    # built-in a Worker without the flag refuses to bundle.
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build, validate, sign and verify inside workerd
         run: npm run smoke:workerd

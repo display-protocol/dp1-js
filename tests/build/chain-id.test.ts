@@ -2,7 +2,10 @@
 // `chain` names a family and never a network; `chainId` (CAIP-2) names the network.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync } from 'node:crypto';
+import { bytesOf, hexEncode, utf8Decode } from '../support/bytes.js';
+import { utf8Encode } from '../../src/bytes.js';
+import { generateEd25519KeyPair } from '../support/keys.js';
+import { sha256 } from '@noble/hashes/sha2.js';
 import {
   ContractBuilder,
   DependencyBuilder,
@@ -312,27 +315,27 @@ const CANONICAL =
 
 test('payload hash covers chainId: exact canonical payload and digest', () => {
   // Computed here from the hand-written canonical form, not by the SDK: sha256(JCS + "\n").
-  const want = 'sha256:' + createHash('sha256').update(`${CANONICAL}\n`).digest('hex');
-  assert.equal(PayloadHashString(Buffer.from(RAW)), want);
+  const want = 'sha256:' + hexEncode(sha256(utf8Encode(`${CANONICAL}\n`)));
+  assert.equal(PayloadHashString(bytesOf(RAW)), want);
 
   // A different network, or no network, is a different signed document.
   assert.notEqual(
-    PayloadHashString(Buffer.from(RAW.replace('eip155:42161', 'eip155:1'))),
-    PayloadHashString(Buffer.from(RAW))
+    PayloadHashString(bytesOf(RAW.replace('eip155:42161', 'eip155:1'))),
+    PayloadHashString(bytesOf(RAW))
   );
   assert.notEqual(
-    PayloadHashString(Buffer.from(RAW.replace('"chainId":"eip155:42161",', ''))),
-    PayloadHashString(Buffer.from(RAW))
+    PayloadHashString(bytesOf(RAW.replace('"chainId":"eip155:42161",', ''))),
+    PayloadHashString(bytesOf(RAW))
   );
 });
 
 test('a document with chainId signs, verifies, and keeps the field through parse', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519');
-  const raw = Buffer.from(RAW);
+  const { privateKey } = generateEd25519KeyPair();
+  const raw = bytesOf(RAW);
   const sig = await SignMultiEd25519(raw, privateKey, 'curator', '2026-12-09T00:00:00Z');
   assert.doesNotThrow(() => VerifyMultiEd25519(raw, sig));
 
-  const signed = Buffer.from(JSON.stringify({ ...JSON.parse(RAW), signatures: [sig] }));
+  const signed = bytesOf(JSON.stringify({ ...JSON.parse(RAW), signatures: [sig] }));
   assert.equal(VerifyPlaylistSignatures(signed)[0], true);
 
   // Parsing validates and hands the document back with chainId intact.
@@ -341,9 +344,9 @@ test('a document with chainId signs, verifies, and keeps the field through parse
   assert.deepEqual(CheckChainIDs(parsed as never), []);
 
   // Rewriting the network after signing breaks the signature: only the signer names it.
-  const tampered = Buffer.from(signed.toString().replace('eip155:42161', 'eip155:1'));
+  const tampered = bytesOf(utf8Decode(signed).replace('eip155:42161', 'eip155:1'));
   assert.equal(VerifyPlaylistSignatures(tampered)[0], false);
-  const stripped = Buffer.from(signed.toString().replace('"chainId":"eip155:42161",', ''));
+  const stripped = bytesOf(utf8Decode(signed).replace('"chainId":"eip155:42161",', ''));
   assert.equal(VerifyPlaylistSignatures(stripped)[0], false);
   assert.throws(() => VerifyMultiEd25519(tampered, sig), /payload_hash does not match/);
 });

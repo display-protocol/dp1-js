@@ -3,13 +3,13 @@
 [![Lint](https://github.com/display-protocol/dp1-js/actions/workflows/lint.yml/badge.svg)](https://github.com/display-protocol/dp1-js/actions/workflows/lint.yml)
 [![Test](https://github.com/display-protocol/dp1-js/actions/workflows/test.yml/badge.svg)](https://github.com/display-protocol/dp1-js/actions/workflows/test.yml)
 
-Node.js SDK for the [DP-1 protocol](https://github.com/display-protocol/dp1), kept intentionally dependency-light.
+JavaScript SDK for the [DP-1 protocol](https://github.com/display-protocol/dp1) — Node, web browsers and Cloudflare Workers from one package — kept intentionally dependency-light.
 
 ## Overview
 
 `dp1-js` provides parsing, validation, canonicalization, hashing, and signing helpers for DP-1 playlists, playlist groups, ref manifests, and Feral File channel documents.
 
-It is designed for Node.js 22+ and ships dual ESM/CJS entrypoints through the package root. Schema validation is precompiled at package build time, so it also runs on Node-compatible runtimes that forbid dynamic code generation — Cloudflare Workers being the tested one (see [Edge runtimes](#edge-runtimes-cloudflare-workers)).
+It runs on Node.js 22+, in web browsers and on Cloudflare Workers from the same build, and ships dual ESM/CJS entrypoints through the package root. It imports no Node built-in and compiles no schema at runtime (see [Runtimes](#runtimes-node-browsers-cloudflare-workers)).
 
 ## Features
 
@@ -122,8 +122,8 @@ const rawPlaylist = JSON.stringify({
   ],
 });
 
-const privateKey = '0x...';
-const publicKey = Buffer.from('...');
+const privateKey = '0x...'; // PKCS#8 DER as hex or base64, DER bytes, or a KeyObject
+const publicKey = '-----BEGIN PUBLIC KEY-----\n...'; // PEM, a DER/JWK descriptor, or a KeyObject
 
 const signature = signDP1Playlist(rawPlaylist, privateKey);
 
@@ -178,7 +178,7 @@ Timezone rules (Playlist Extension §3.5.2):
 - `DurationForItem(defaults, item)` and `LicenseForItem(defaults, item)` resolve an item's `duration` / `license` with fallback to `defaults` (spec §2 inheritance); `DisplayForItem` merges `interaction.mouse` flag by flag at every layer, so an item or override can set a flag to `false` over an inherited `true`, and a ref manifest changes only the flags it names. An explicit `keyboard: []` at any layer replaces the inherited key list (no keys allowed).
 - `VerifyMultiSignaturesJSON(raw, policy?)` (and the `VerifyPlaylistSignatures` / `VerifyChannelSignatures` wrappers) prove integrity only unless a `VerifyPolicy` is passed: `trustedKids` (at least one signature from a listed kid must verify; valid signatures from other kids are ignored) and `rejectFutureTimestamps` (`now`, `maxClockSkewMs`). A document that passes without a policy may have been re-signed by anyone. There is deliberately no role policy: a signature's `role` and `ts` are not covered by what it signs (the digest is over the document body only), so they are not a trust signal and a player must express its §7.1.1 requirement through `trustedKids`. `ecdsa-secp256k1` and `ecdsa-p256` signatures have no verifier and fail closed with `ErrUnsupportedAlg`; `SignMulti*` rejects roles outside the spec enum; `RolePublisher` is accepted only with the trailing `kind` argument `'channel'`.
 - `PlaylistItemsFromDynamicQuery` / `ResolveDynamicQuery` discard a response item that is not a valid PlaylistItem and return the valid ones (playlists extension §4.6.2). Each discarded item is reported to `opts.onInvalidItem(error, index)`, or to `console.warn` when that is not set. A response that cannot be read as an item list (bad JSON, missing `itemsPath`, GraphQL errors) still throws.
-- `ValidatePlaylist(data, options?)` runs AJV against the core playlist schema. `requireSignatures` defaults to `true`; set `false` for unsigned drafts. Accepts `Buffer`, JSON string, or a parsed object.
+- `ValidatePlaylist(data, options?)` runs AJV against the core playlist schema. `requireSignatures` defaults to `true`; set `false` for unsigned drafts. Accepts bytes (`Uint8Array`, so a `Buffer` too), a JSON string, or a parsed object.
 - `ValidateChannel` and `ValidatePlaylistWithPlaylistsExtension` use the same `requireSignatures` option, as does the deprecated `ValidatePlaylistGroup`.
 - Leaf helpers such as `ValidateNote`, `ValidateEntity`, `ValidateDisplayPrefs`, `ValidateProvenanceBlock`, `ValidateLocalizedMetadata`, and `ValidateRefManifest` run AJV against the matching schema / `$defs` (builders use these on `build()`).
 - `PlaylistItemBuilder` carries the playlists-extension item fields (`.note()`, `.displayAt()`, `.inlineManifest(manifest | RefManifestBuilder)`, `.renditions()` / `.addRendition({ uri, mediaType })` — other encodings of the same work, §3.9; `source` stays the default) and the draft content-rating extension fields (`.contentRating()`, `.contentReasons()` / `.addContentReason()`). Setting any of these validates the item against the narrowest composed schema the fields require — playlists-extension alone, content-rating alone, or both together — instead of core alone, so a malformed inline manifest or rating fails at `build()`. `contentRating` is open-vocabulary (`isKnownContentRating` from the content-rating extension module branches on the values this SDK defines, `'general'` / `'mature'`, without rejecting an unfamiliar one).
@@ -187,7 +187,7 @@ Timezone rules (Playlist Extension §3.5.2):
 - `MetadataBuilder` has `.artists()` / `.addArtist()`, `.medium(MediumBuilder)` (what the work is made of: a catalog-filterable `type` plus `details` display lines), and `.thumbnails()` / `.addThumbnail(key, …)`. `EntityBuilder` is the one builder for every DP-1 `Entity` — an artist, a curator, a channel publisher, or a note's author (dp1 registry 1.0.9 Entity consolidation) — covering `.alias()` (the name they go by; show `alias`, else `name`, else `key`; `name` is the full name), `.role()`, `.location()`, `.addresses()` / `.addAddress()`, `.avatar()`, `.biographies()` / `.addBiography()`, `.links()` / `.addLink()`; `.key()` is optional (no longer required) and `.url()` is deprecated in favour of a `links` entry of type `website` or `profile`. `ArtistBuilder` is `EntityBuilder` under another name — `Artist` is an alias of `Entity` on the wire — kept so `metadata.artists[]` usage reads naturally. `LocalizedMetadataBuilder` covers the three localizable fields (`title`, `description`, `creditLine`).
 - `ControlsBuilder.permissions()` / `.addPermission()` lists the device capabilities a work needs (`'camera'`, `'microphone'`); `DisplayPrefsBuilder` and `DisplayControlsBuilder` both gain `.imageRendering('auto' | 'pixelated')`, resolved by `DisplayForItem` in the same precedence order as every other display field. `ContractBuilder.seriesId()` accepts a `number` or a decimal `string` (`^[0-9]+$`) for an id too large for a JSON number to hold exactly — the same reason `tokenId` is a string. `NoteBuilder` gains `.title()` and `.author(Entity | EntityBuilder)`.
 - Leaf builders (`NoteBuilder`, `DisplayPrefsBuilder`, …) and document builders (`PlaylistBuilder`, `ChannelBuilder`, `RefManifestBuilder`, `PlaylistItemBuilder`, and the deprecated `PlaylistGroupBuilder`) are exported from the package root. Builder `Playlist`/`PlaylistItem` draft shapes stay internal to avoid colliding with the looser parse types exported as `Playlist` / `PlaylistItem`.
-- `ParseAndValidatePlaylist(data)` and `ParseAndValidateChannel(data)` accept raw JSON as `Buffer` or string and require signatures (multi-sig or legacy).
+- `ParseAndValidatePlaylist(data)` and `ParseAndValidateChannel(data)` accept raw JSON as bytes (`Uint8Array` / `Buffer`) or a string and require signatures (multi-sig or legacy).
 - `signDP1Playlist(raw, privateKey)` returns a legacy `ed25519:<hex>` signature string for v1.0.x playlists.
 - `verifyPlaylistSignature(raw, signature, publicKey)` throws if verification fails.
 - `SignMultiEIP191(raw, privateKey, chainID, role, ts)` signs with `personal_sign` semantics and emits the Ethereum-standard 65-byte `r || s || v` signature (`v` = 27/28), base64url-encoded, with a `did:pkh:eip155:<chainID>:<address>` `kid`. Verification accepts `v` of either 27/28 (wallets) or 0/1 (`dp1-go`), so signatures interoperate with wallets and the Go reference in both directions.
@@ -210,20 +210,21 @@ Timezone rules (Playlist Extension §3.5.2):
 - `computeActiveSet(playlist, now, localTimezone?)` activates `displayAt` scheduling whenever at least one item has that field; otherwise it returns all items. `now` accepts a `Date` (millisecond precision) or epoch-nanoseconds `bigint` for exact sub-millisecond scheduling. Unresolvable `displayAt` values are skipped.
 - `nextDisplayAt(playlist, now, localTimezone?)` returns the soonest future resolvable `displayAt`. With `bigint` `now`, it returns epoch nanoseconds; with `Date` `now`, it returns a `Date` rounded up to avoid early timers.
 
-## Edge runtimes (Cloudflare Workers)
+## Runtimes: Node, browsers, Cloudflare Workers
 
-Validation never compiles a schema at runtime. AJV normally builds each validator with `new Function(...)` on first use, which throws `Code generation from strings disallowed for this context` on workerd and other runtimes that disable dynamic codegen — and only there, so a green Node test run says nothing about it ([#24](https://github.com/display-protocol/dp1-js/issues/24)). The schemas are instead compiled to plain JavaScript ([AJV standalone](https://ajv.js.org/standalone.html)) when the package is built, so validation, every builder's `build()`, and every `ParseAndValidate*` work unchanged on Workers.
+Validation never compiles a schema at runtime. AJV normally builds each validator with `new Function(...)` on first use, which throws `Code generation from strings disallowed for this context` on workerd and other runtimes that disable dynamic codegen — and only there, so a green Node test run says nothing about it ([#24](https://github.com/display-protocol/dp1-js/issues/24)). The schemas are instead compiled to plain JavaScript ([AJV standalone](https://ajv.js.org/standalone.html)) when the package is built, so validation, every builder's `build()`, and every `ParseAndValidate*` work unchanged on Workers and under a browser's content security policy.
 
-The Worker still needs Node compatibility, as it always has: the package root reaches `crypto`, `net`, and `dns` through the signing and playlist modules, and `Buffer` is used throughout. Both keys are required in `wrangler.toml` — the flag alone is not enough:
+No part of the package needs Node. Signing, verification, canonicalization and the dynamic-query client are written against `Uint8Array`, Web Crypto's random source, `fetch` and `@noble/curves` / `@noble/hashes`, so the same published build runs in Node, in a web browser and on Cloudflare Workers — with or without `nodejs_compat`. A bundler resolves it for a browser with no polyfills, and a Worker needs no compatibility flag for it.
 
-```toml
-compatibility_date = "2024-09-23" # or later
-compatibility_flags = ["nodejs_compat"]
-```
+What differs by runtime, and only this:
 
-`nodejs_compat` only provides the Node built-ins and globals this package needs (including `Buffer`) from compatibility date 2024-09-23 onward. With an earlier date, the Worker fails to bundle with `Could not resolve "crypto"` and friends. That configuration — with a current date — is what the smoke test runs and the only one this package is verified on: the library stays Node-targeted, so a plain browser is still out of reach regardless of how validation is compiled.
+- **Returned bytes.** `JcsTransform`, `Ed25519PublicKeyFromDIDKey` and a signer's `sign()` return a `Buffer` where the runtime has one (Node, and Workers under `nodejs_compat`), exactly as before, and a plain `Uint8Array` anywhere else. The bytes are the same. The exported `RuntimeBytes` type follows the consumer's own typings the same way. Inputs take a `Uint8Array` (so a `Buffer` too) or a string everywhere.
+- **Key containers.** Every runtime reads an Ed25519 key as PKCS#8 / SPKI DER (bytes, or hex/base64 for a private key), as an unencrypted PEM (a string for a public key, `{ key: pem }` for a private one), as a `{ key, format: 'jwk' }` descriptor, or as a `KeyObject`. In a browser, `crypto.subtle.exportKey('pkcs8', key)` and `exportKey('spki', key)` give the DER. On Node, anything else `node:crypto` reads — an encrypted PEM with its `passphrase`, a `CryptoKey` — still works (Node 22.3 or later; on 22.0–22.2 pass a `KeyObject` for those).
+- **The dynamic-query endpoint policy.** The scheme, user-info, fragment and literal-address checks run everywhere. Refusing a host _name_ that resolves to a non-public address needs a system resolver, which only Node-like runtimes have (a Worker with `nodejs_compat` is one); a browser, or a Worker without it, cannot learn the address `fetch` will connect to, so there the request goes ahead under the platform's own network rules.
 
-AJV is a build-time dependency only; installing `dp1-js` pulls in `@noble/curves` and `@noble/hashes` and nothing else. `npm run smoke:workerd` runs the package inside `wrangler dev --local` and asserts both an accepted and a rejected document; it also runs in CI.
+Signatures and verdicts do not differ: Ed25519 signing is deterministic, and verification applies the same strict (cofactorless) check as OpenSSL and Go's `crypto/ed25519`, so a document gets the same answer from `dp1-js` on every runtime and from `dp1-go`.
+
+AJV is a build-time dependency only; installing `dp1-js` pulls in `@noble/curves` and `@noble/hashes` and nothing else. CI runs the test suite three times — on Node, in Chromium (`npm run test:browser`) and in workerd (`npm run test:workers`) — and `npm run smoke:workerd` runs the built package inside `wrangler dev --local` on a Worker with no `nodejs_compat` flag, asserting an accepted and a rejected document and a sign/verify round trip. Test files named `*.node.test.ts` need Node itself and run there only; everything else must pass on all three.
 
 ## Schema provenance and parity
 

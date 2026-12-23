@@ -2,8 +2,7 @@
 // Fixtures under tests/fixtures/dp1 are byte copies of the spec's examples.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { fixtureJSON } from '../support/fixtures.js';
 import {
   ChannelBuilder,
   EntityBuilder,
@@ -15,8 +14,7 @@ import {
   parsePlaylist,
 } from '../../src/index.js';
 
-const items = join(__dirname, '../fixtures/dp1/playlists/items');
-const fixture = (name: string) => JSON.parse(readFileSync(join(items, name), 'utf8'));
+const fixture = (name: string) => fixtureJSON(`playlists/items/${name}`);
 const unsigned = { requireSignatures: false };
 const playlistOf = (item: unknown, extra: object = {}) => ({
   dpVersion: '1.2.0',

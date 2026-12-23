@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+### Added
+
+- **Runs in web browsers and on Cloudflare Workers, as well as Node, from the same build.** The
+  package no longer imports `node:crypto`, `node:dns`, `node:net` or `node:buffer`, and no
+  longer uses the `Buffer` global: it bundles for a browser with no polyfills, and a Worker needs
+  no `nodejs_compat` flag for it. Parsing, validation, canonicalization, signing and verification
+  (Ed25519 and EIP-191) and the dynamic-query client all work there.
+- Exported types `RuntimeBytes`, `Ed25519PrivateKeyInput`, `Ed25519PublicKeyInput`,
+  `KeyObjectLike`, `KeyDescriptorLike`. The declarations no longer need `@types/node`.
+- CI runs the test suite in Chromium and in workerd as well as on Node, and the workerd smoke test
+  runs on a Worker without `nodejs_compat`.
+
+### Changed
+
+- Nothing for existing Node callers: the signed bytes, every verification verdict, the accepted
+  key containers and the `Buffer` return values are the same. Ed25519 verification applies the
+  same strict check as OpenSSL, which it used before, and as dp1-go.
+- Raw-document parameters are typed `Uint8Array | string` (a `Buffer` is a `Uint8Array`). A plain
+  `Uint8Array` is now read as JSON text, where before only a `Buffer` was.
+- Off Node, the byte-returning functions (`JcsTransform`, `Ed25519PublicKeyFromDIDKey`, a
+  signer's `sign()`) return `Uint8Array`, and the dynamic-query endpoint policy cannot check which
+  address a host name resolves to (there is no resolver); its other checks still apply.
+
 ## 2.12.0 — 2026-12-22
 
 Follows display-protocol/dp1 `b0ea9c1` ([dp1#66](https://github.com/display-protocol/dp1/pull/66)).

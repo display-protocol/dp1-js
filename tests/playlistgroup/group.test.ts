@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { bytesOf } from '../support/bytes.js';
 import {
   ErrorCode,
   ParseAndValidatePlaylistGroup,
@@ -51,17 +52,17 @@ test('Group_deprecatedSurfaceStillFunctions', () => {
 
   // The signed round trip still parses, and still carries its own error code.
   const signed = JSON.stringify({ ...group, signatures: [sampleSignature] });
-  const parsed = ParseAndValidatePlaylistGroup(Buffer.from(signed));
+  const parsed = ParseAndValidatePlaylistGroup(bytesOf(signed));
   assert.equal(parsed.title, 'Exhibition');
   assert.throws(
-    () => ParseAndValidatePlaylistGroup(Buffer.from('{"id":"x"}')),
+    () => ParseAndValidatePlaylistGroup(bytesOf('{"id":"x"}')),
     err =>
       err instanceof Error && (err as { code?: string }).code === ErrorCode.PlaylistGroupInvalid
   );
 
   // Signature verification still resolves through the group-specific helper.
-  assert.deepEqual(VerifyPlaylistGroupSignatures(Buffer.from(signed))[0], false);
+  assert.deepEqual(VerifyPlaylistGroupSignatures(bytesOf(signed))[0], false);
 
   // The schema is still registered under the hook consumers may have wired up.
-  assert.doesNotThrow(() => SchemaHooks.PlaylistGroupSchemaValidate(Buffer.from(signed)));
+  assert.doesNotThrow(() => SchemaHooks.PlaylistGroupSchemaValidate(bytesOf(signed)));
 });

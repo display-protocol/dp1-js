@@ -26,6 +26,30 @@ export default tseslint.config(
       'no-console': 'off',
       eqeqeq: ['error', 'always'],
       'no-debugger': 'error',
+      // The package runs in browsers and on Cloudflare Workers as well as Node: nothing under
+      // `src/` may import a Node built-in or lean on a Node global. Bytes go through
+      // `src/bytes.ts`; the two Node-only capabilities are reached through `src/runtime.ts`.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(node:.*|assert|buffer|child_process|crypto|dns|events|fs|http|https|net|os|path|stream|tls|url|util|zlib)(/.*)?$',
+              message:
+                'src/ is runtime-neutral: no Node built-ins. Use src/bytes.ts, or src/runtime.ts for a Node-only capability.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'Buffer', message: 'src/ is runtime-neutral: use Uint8Array and src/bytes.ts.' },
+        { name: 'process', message: 'src/ is runtime-neutral: go through src/runtime.ts.' },
+        { name: 'require', message: 'src/ is runtime-neutral ESM.' },
+        { name: '__dirname', message: 'src/ is runtime-neutral ESM.' },
+        { name: '__filename', message: 'src/ is runtime-neutral ESM.' },
+      ],
     },
   },
   {
