@@ -6,6 +6,8 @@ import { generateEd25519KeyPair } from './support/keys.js';
 import {
   AcceptProfile,
   CheckChainIDs,
+  ContractBuilder,
+  ContractNetwork,
   DisplayForItem,
   DurationForItem,
   HydrateDynamicQueryString,
@@ -16,8 +18,12 @@ import {
   PlaylistItemsFromDynamicQuery,
   SignMultiEd25519,
   SignProfile,
+  TokenKey,
+  ValidateContract,
   NewEd25519Signer,
   ValidatePlaylist,
+  ValidatePlaylistItem,
+  ValidateProvenanceBlock,
   VerifiedProfileSigners,
   VerifyMultiSignaturesJSON,
 } from '../src/index.js';
@@ -328,4 +334,27 @@ test('an empty chainId is a missing chainId', () => {
   const contract = { chain: 'evm', chainId: '' };
   const item = { provenance: { type: 'onChain', contract } };
   assert.equal(CheckChainIDs({ dpVersion: '1.2.0', items: [item] }).length, 1);
+});
+
+test('a seriesId past the exact integer range is refused by every validator and the builder', () => {
+  const big = 9007199254740999;
+  const contract = { chain: 'evm', address: '0xab', seriesId: big };
+  const provenance = { type: 'onChain', contract };
+  const item = { source: 'https://example.com/a', provenance };
+  const playlist = { dpVersion: '1.2.0', title: 'A', items: [item] };
+  assert.throws(() => ValidatePlaylist(playlist, { requireSignatures: false }), /seriesId/);
+  assert.throws(() => ValidatePlaylistItem(item), /seriesId/);
+  assert.throws(() => ValidateProvenanceBlock(provenance), /seriesId/);
+  assert.throws(() => ValidateContract(contract), /seriesId/);
+  assert.throws(
+    () => new ContractBuilder().chain('evm').address('0xab').seriesId(big).build(),
+    /seriesId/
+  );
+  assert.doesNotThrow(() => ValidateContract({ ...contract, seriesId: String(big) }));
+});
+
+test('an empty chainId names no network for ContractNetwork and TokenKey', () => {
+  const contract = { chain: 'evm', chainId: '', address: '0xab', tokenId: '1' };
+  assert.equal(ContractNetwork(contract), undefined);
+  assert.equal(TokenKey(contract), undefined);
 });

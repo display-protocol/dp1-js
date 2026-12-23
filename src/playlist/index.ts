@@ -451,15 +451,6 @@ function warnInvalidItem(error: Error, index: number) {
 }
 
 /**
- * Spec §6: a `seriesId` too large for a JSON number is written as a string. One sent as a number
- * has already been rounded to another series' id, so the item cannot be used.
- */
-function assertExactSeriesID(seriesId: unknown) {
-  if (typeof seriesId === 'number' && !Number.isSafeInteger(seriesId))
-    throw new Error('provenance.contract.seriesId is too large for a number; send it as a string');
-}
-
-/**
  * Turn a response body into PlaylistItems. A response that cannot be read as an item list throws;
  * a single item that is invalid is reported and discarded, and the valid ones are returned
  * (playlists extension §4.6.2).
@@ -486,10 +477,7 @@ function playlistItemsFromDynamicQueryBody(
       // through unrated (dp1-go v0.6.2 parity: "Dynamic-query items now use the combined
       // playlists + content-rating validator").
       PlaylistItemWithPlaylistsAndContentRatingExtensions(itemJSON);
-      const item = JSON.parse(textOf(itemJSON));
-      const { provenance } = item as { provenance?: { contract?: { seriesId?: unknown } } };
-      assertExactSeriesID(provenance?.contract?.seriesId);
-      out.push(item);
+      out.push(JSON.parse(textOf(itemJSON)));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       onInvalidItem(

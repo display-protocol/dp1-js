@@ -23,8 +23,11 @@ relying on them.
 - dynamicQuery: a template that cannot be replaced (`{{constructor}}`, `{{ limit }}`) skips the
   query; every redirect target is held to the endpoint policy (at most 5); CGNAT, benchmarking,
   multicast, reserved and NAT64-mapped private addresses are refused; any non-empty `errors`
-  fails a GraphQL response; an item with a `seriesId` too large for a number is discarded.
-- `ParseDPVersion` accepts SemVer only; `CheckChainIDs` reports an empty `chainId`.
+  fails a GraphQL response.
+- Validation and the builders refuse a `provenance.contract.seriesId` too large for a number; send
+  it as a decimal string. A dynamicQuery item carrying one is discarded.
+- `ParseDPVersion` accepts SemVer only. An empty `chainId` names no network: `CheckChainIDs` reports
+  it, and `ContractNetwork` and `TokenKey` return `undefined`.
 
 ### Added
 
