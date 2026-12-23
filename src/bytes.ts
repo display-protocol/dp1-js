@@ -3,9 +3,9 @@
  * browsers and Cloudflare Workers. Nothing in `src/` may reach for `Buffer` or a `node:` module
  * directly (ESLint enforces it); it goes through here instead.
  *
- * The decoders reproduce what `Buffer` did before this module existed, including its leniency,
- * because those results feed signature verdicts: a signature whose base64url carries a stray
- * character verified before, so it still has to.
+ * `hexDecode` and `base64Decode` reproduce what `Buffer` did before this module existed,
+ * including its leniency; key containers are read with them. A signature value is not: it goes
+ * through `base64urlDecodeStrict`.
  */
 
 /**
@@ -161,6 +161,17 @@ export function base64Decode(text: string): Uint8Array {
     }
   }
   return out.subarray(0, length);
+}
+
+/**
+ * Decode unpadded base64url and nothing else, the form DP-1 §7.1.1 gives `sig`. Returns
+ * `undefined` for padding, the `+` `/` alphabet, whitespace, any other character, a length no
+ * byte string encodes to, or a value that is not a string.
+ */
+export function base64urlDecodeStrict(text: unknown): Uint8Array | undefined {
+  if (typeof text !== 'string' || text.length % 4 === 1 || !/^[A-Za-z0-9_-]*$/.test(text))
+    return undefined;
+  return base64Decode(text);
 }
 
 type WebCryptoLike = { getRandomValues<T extends ArrayBufferView>(array: T): T };

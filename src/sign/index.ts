@@ -1,7 +1,7 @@
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import {
-  base64Decode,
+  base64urlDecodeStrict,
   base64urlEncode,
   concatBytes,
   hexDecode,
@@ -20,6 +20,7 @@ import {
   ErrSigInvalid,
   ErrUnsupportedAlg,
 } from '../errors.js';
+import { stringifyDocument } from '../jcs/index.js';
 import { payloadHashString, verifyPayloadHash, signingDigest } from './payload.js';
 import {
   ed25519PublicKeyBytes,
@@ -473,11 +474,11 @@ function parseLegacySignature(legacySig: string) {
 
 function decodeLegacySignatureBytes(encoded: string) {
   const trimmed = encoded.trim();
-  const hex = trimmed.startsWith('0x') || trimmed.startsWith('0X') ? trimmed.slice(2) : trimmed;
-  if (!/^[0-9a-fA-F]+$/.test(hex) || hex.length % 2 !== 0) {
+  // §7.1.2: `ed25519:<hex>`. A `0x` prefix is not hex and is refused with everything else.
+  if (!/^[0-9a-fA-F]+$/.test(trimmed) || trimmed.length % 2 !== 0) {
     return new Uint8Array(0);
   }
-  return hexDecode(hex);
+  return hexDecode(trimmed);
 }
 
 export function VerifyMultiSignature(
@@ -488,7 +489,8 @@ export function VerifyMultiSignature(
   verifyPayloadHash(raw, sig.payload_hash);
   const digest = signingDigest(raw);
   const verifier = GetVerifier(sig.alg);
-  const sigBytes = base64Decode(sig.sig);
+  const sigBytes = base64urlDecodeStrict(sig.sig);
+  if (!sigBytes) throw new Error(`${ErrSigInvalid.message}: sig must be unpadded base64url`);
   if (sig.alg === AlgEd25519 && publicKey) {
     if (!ed25519Verify(sigBytes, digest, ed25519PublicKeyBytes(publicKey))) throw ErrSigInvalid;
     return true;
@@ -644,7 +646,7 @@ export async function verifyPlaylist(
 
   if (Array.isArray((playlist as { signatures?: unknown[] }).signatures)) {
     const verifyFn = VerifyPlaylistSignatures;
-    const [ok] = verifyFn(JSON.stringify(playlist));
+    const [ok] = verifyFn(stringifyDocument(playlist));
     return ok;
   }
 
@@ -659,6 +661,6 @@ export async function verifyPlaylist(
   const rawPlaylist = { ...playlist };
   delete rawPlaylist.signature;
   delete rawPlaylist.signatures;
-  VerifyLegacyEd25519(JSON.stringify(rawPlaylist), legacySig, publicKey);
+  VerifyLegacyEd25519(stringifyDocument(rawPlaylist), legacySig, publicKey);
   return true;
 }

@@ -9,3 +9,4 @@ src/schema/core/
 src/schema/extensions/
 # Byte copies of the dp1 example documents at the same pin (tests/fixtures/dp1/README.md).
 tests/fixtures/dp1/
+tests/fixtures/signature-vectors
