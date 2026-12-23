@@ -1,4 +1,5 @@
 import type { Playlist, PlaylistItem } from '../types.js';
+import type { Playlist as DP1Playlist, PlaylistItem as DP1PlaylistItem } from '../build/types.js';
 
 /** §3.5.2 local: YYYY-MM-DDThh:mm:ss[.frac] (seconds required, no timezone). */
 const DISPLAY_AT_LOCAL_WIRE_RE =
@@ -296,7 +297,10 @@ type ItemDisplayAt =
   | { kind: 'instant'; nanoseconds: bigint }
   | { kind: 'invalid' };
 
-function resolveItemDisplayAt(item: PlaylistItem, localTimezone?: string): ItemDisplayAt {
+function resolveItemDisplayAt(
+  item: PlaylistItem | DP1PlaylistItem,
+  localTimezone?: string
+): ItemDisplayAt {
   if (!Object.hasOwn(item, 'displayAt')) return { kind: 'none' };
   if (typeof item.displayAt !== 'string') return { kind: 'invalid' };
   try {
@@ -319,11 +323,22 @@ export function computeActiveSet(
   playlist: Playlist,
   now: Date | bigint,
   localTimezone?: string
-): PlaylistItem[] {
+): PlaylistItem[];
+export function computeActiveSet(
+  playlist: DP1Playlist,
+  now: Date | bigint,
+  localTimezone?: string
+): DP1PlaylistItem[];
+export function computeActiveSet(
+  playlist: Playlist | DP1Playlist,
+  now: Date | bigint,
+  localTimezone?: string
+): Array<PlaylistItem | DP1PlaylistItem> {
   if (!playlist.items.some(item => Object.hasOwn(item, 'displayAt'))) return [...playlist.items];
 
   const nowNanoseconds = typeof now === 'bigint' ? now : dateToNanoseconds(now);
-  const resolved = playlist.items.map(item => resolveItemDisplayAt(item, localTimezone));
+  const items: ReadonlyArray<PlaylistItem | DP1PlaylistItem> = playlist.items;
+  const resolved = items.map(item => resolveItemDisplayAt(item, localTimezone));
   let maxPassedNanoseconds: bigint | null = null;
 
   for (const entry of resolved) {
@@ -333,7 +348,7 @@ export function computeActiveSet(
     }
   }
 
-  return playlist.items.filter((_, index) => {
+  return items.filter((_, index) => {
     const entry = resolved[index];
     if (entry.kind === 'none') return true;
     if (entry.kind === 'invalid') return false;
@@ -345,14 +360,18 @@ export function computeActiveSet(
  * Smallest future resolvable `displayAt` after `now` (§3.5.4).
  * Unresolvable wire forms are ignored. Returns null when none remain.
  */
-export function nextDisplayAt(playlist: Playlist, now: Date, localTimezone?: string): Date | null;
 export function nextDisplayAt(
-  playlist: Playlist,
+  playlist: Playlist | DP1Playlist,
+  now: Date,
+  localTimezone?: string
+): Date | null;
+export function nextDisplayAt(
+  playlist: Playlist | DP1Playlist,
   now: bigint,
   localTimezone?: string
 ): bigint | null;
 export function nextDisplayAt(
-  playlist: Playlist,
+  playlist: Playlist | DP1Playlist,
   now: Date | bigint,
   localTimezone?: string
 ): Date | bigint | null {

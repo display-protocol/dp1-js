@@ -11,7 +11,14 @@ import {
   utf8Encode,
   type RuntimeBytes,
 } from '../bytes.js';
-import { CodedError, ErrNoSignatures, ErrSigInvalid, ErrUnsupportedAlg } from '../errors.js';
+import {
+  CodedError,
+  ErrNoLegacySignature,
+  ErrNoSignatures,
+  ErrNoTrustedKeys,
+  ErrSigInvalid,
+  ErrUnsupportedAlg,
+} from '../errors.js';
 import { payloadHashString, verifyPayloadHash, signingDigest } from './payload.js';
 import {
   ed25519PublicKeyBytes,
@@ -330,13 +337,50 @@ export function SignLegacyEd25519(raw: Raw, privateKey: Ed25519PrivateKeyInput) 
 }
 
 export function VerifyLegacyEd25519(raw: Raw, legacySig: string, pub: Ed25519PublicKeyInput) {
+  const bytes = parseLegacySignature(legacySig);
+  if (!ed25519Verify(bytes, signingDigest(raw), ed25519PublicKeyBytes(pub))) throw ErrSigInvalid;
+}
+
+/**
+ * Verify a document's deprecated top-level `signature` (§7.1.2) against the keys the caller
+ * already trusts, and return the one that signed. The public key is not in the document, so the
+ * trust set is the whole of the authorship claim; resolving it (JWKS, a capsule root, pinned
+ * keys) is the caller's. `signatures` is not looked at: a player holding a document with both
+ * verifies `signatures` (§7.1.3).
+ *
+ * Throws `ErrNoLegacySignature` when the member is absent, `null` or empty, `ErrNoTrustedKeys`
+ * for an empty trust set, and `ErrSigInvalid` when the value is malformed or no trusted key
+ * verifies it. A trusted key that is not an Ed25519 public key throws even when another one
+ * would verify: a trust set with a bad entry is misconfigured.
+ */
+export function VerifyLegacySignatureJSON<K extends Ed25519PublicKeyInput>(
+  raw: Raw,
+  trustedKeys: Iterable<K>
+): K {
+  const envelope: unknown = JSON.parse(textOf(raw));
+  if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope))
+    throw new Error('dp1: document must be a JSON object');
+  const legacySig = (envelope as { signature?: unknown }).signature;
+  if (legacySig === undefined || legacySig === null || legacySig === '') throw ErrNoLegacySignature;
+  if (typeof legacySig !== 'string')
+    throw new Error(`${ErrSigInvalid.message}: legacy signature must be a string`);
+  const keys = [...trustedKeys].map(key => [key, ed25519PublicKeyBytes(key)] as const);
+  if (keys.length === 0) throw ErrNoTrustedKeys;
+  const bytes = parseLegacySignature(legacySig);
+  const digest = signingDigest(raw);
+  const match = keys.find(([, publicKey]) => ed25519Verify(bytes, digest, publicKey));
+  if (!match) throw ErrSigInvalid;
+  return match[0];
+}
+
+function parseLegacySignature(legacySig: string) {
   if (!legacySig) throw new Error(`${ErrSigInvalid.message}: empty legacy signature`);
   if (!legacySig.startsWith('ed25519:'))
     throw new Error(`${ErrSigInvalid.message}: expected prefix "ed25519:"`);
   const bytes = decodeLegacySignatureBytes(legacySig.slice(8));
   if (bytes.length !== 64)
     throw new Error(`${ErrSigInvalid.message}: bad signature length ${bytes.length}`);
-  if (!ed25519Verify(bytes, signingDigest(raw), ed25519PublicKeyBytes(pub))) throw ErrSigInvalid;
+  return bytes;
 }
 
 function decodeLegacySignatureBytes(encoded: string) {

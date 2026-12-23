@@ -7,6 +7,8 @@ export {
   ErrSigInvalid,
   ErrUnsupportedAlg,
   ErrNoSignatures,
+  ErrNoLegacySignature,
+  ErrNoTrustedKeys,
   withCode,
   codeFromValidation,
 } from './errors.js';
@@ -25,7 +27,17 @@ export {
   PlaylistItemsFromDynamicQuery,
   clonePlaylistWithDynamicQuery,
   ResolveDynamicQuery,
+  ProfileHTTPSJSONV1,
+  ProfileGraphQLV1,
+  ErrDynamicQueryUnknownProfile,
+  ErrDynamicQueryHydration,
+  ErrDynamicQueryRequest,
+  ErrDynamicQueryHTTP,
+  ErrDynamicQueryResponse,
+  ErrDynamicQueryItemInvalid,
+  ErrDynamicQueryEndpointPolicy,
 } from './playlist/index.js';
+export { PlaylistByFields as ValidatePlaylistByFields } from './validate/playlist-by-fields.js';
 export type { DynamicQueryOptions } from './playlist/index.js';
 export {
   parseDisplayAt,
@@ -175,6 +187,14 @@ export type {
   ProfileSignature,
   ProfileSignatureRole,
   ProfileSubject,
+  // The DP-1 field-by-field document types, which the builders return. `Playlist` and
+  // `PlaylistItem` above stay the open shapes they have always been.
+  Playlist as DP1Playlist,
+  PlaylistItem as DP1PlaylistItem,
+  Signature,
+  SignatureAlg,
+  SignatureRole,
+  DPVersionString,
 } from './build/index.js';
 export {
   SameDID,

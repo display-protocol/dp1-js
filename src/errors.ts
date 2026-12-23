@@ -27,6 +27,8 @@ export const ErrValidation = new Error('dp1: validation failed');
 export const ErrSigInvalid = new Error('dp1: invalid signature');
 export const ErrUnsupportedAlg = new Error('dp1: signature algorithm not implemented');
 export const ErrNoSignatures = new Error('dp1: no signatures in document');
+export const ErrNoLegacySignature = new Error('dp1: no legacy signature in document');
+export const ErrNoTrustedKeys = new Error('dp1: no trusted keys to verify against');
 
 export function withCode(code: string, err?: unknown) {
   if (!err) return undefined;

@@ -135,6 +135,20 @@ console.log('Signature verified');
 
 For v1.1.0 multi-signature documents, use `SignMultiEd25519` / `VerifyPlaylistSignatures` from the signing API after schema-validating the unsigned payload (`ValidatePlaylist(raw, { requireSignatures: false })`).
 
+A legacy-signed document can be checked against every key you trust in one call; it returns the
+key that signed:
+
+```ts
+import { VerifyLegacySignatureJSON } from 'dp1-js';
+
+const signer = VerifyLegacySignatureJSON(raw, [curatorPublicKey, feedPublicKey]);
+```
+
+It throws `ErrNoLegacySignature`, `ErrNoTrustedKeys` or `ErrSigInvalid`. It does not look at
+`signatures[]`; verify those with `VerifyPlaylistSignatures`. The SDK verifies `ed25519` and
+`eip191` entries; `ecdsa-secp256k1` and `ecdsa-p256` fail closed until the spec states their
+encoding (`RegisterVerifier` lets you supply your own).
+
 ### Schedule playback with `displayAt`
 
 When at least one playlist item includes `displayAt`, only the current release window should play. Use these helpers to filter items and arm a timer for the next release:
