@@ -1,16 +1,16 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { concatBytes, hexEncode, textOf, utf8Encode } from '../bytes.js';
-import { canonicalBytes } from '../jcs/index.js';
+import { canonicalValueBytes } from '../jcs/index.js';
 
 function stripSignatureFields(raw: Uint8Array | string) {
   const obj = JSON.parse(textOf(raw));
   delete obj.signature;
   delete obj.signatures;
-  return JSON.stringify(obj);
+  return obj;
 }
 
 export function canonicalPayload(raw: Uint8Array | string): Uint8Array {
-  return canonicalBytes(stripSignatureFields(raw));
+  return canonicalValueBytes(stripSignatureFields(raw));
 }
 
 const lineFeed = utf8Encode('\n');

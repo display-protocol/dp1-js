@@ -17,6 +17,7 @@ import {
   type Signer,
 } from '../sign/index.js';
 import { isBytes, textOf } from '../bytes.js';
+import { stringifyDocument } from '../jcs/index.js';
 
 type Raw = Uint8Array | string;
 
@@ -35,7 +36,7 @@ export function NormalizeID(id: unknown): string | undefined {
 }
 
 function toRaw(doc: Raw | Profile): Raw {
-  return typeof doc === 'string' || isBytes(doc) ? doc : JSON.stringify(doc);
+  return typeof doc === 'string' || isBytes(doc) ? doc : stringifyDocument(doc);
 }
 
 function parse(raw: Raw): unknown {
@@ -117,7 +118,13 @@ function assertSubjectKey(key: unknown, kid: string) {
  * ed25519, `did:pkh:eip155` recovery for eip191), never from the profile's host.
  */
 export function VerifiedProfileSigners(profile: Raw | Profile): string[] {
-  const raw = toRaw(profile);
+  let raw: Raw;
+  try {
+    raw = toRaw(profile);
+  } catch {
+    // An object with no JSON form has nothing a signature could be over.
+    return [];
+  }
   const doc = parse(raw) as { signatures?: unknown };
   if (!Array.isArray(doc.signatures)) return [];
   const kids: string[] = [];

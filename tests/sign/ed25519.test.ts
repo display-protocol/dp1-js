@@ -162,10 +162,10 @@ test('signs and verifies end to end with DER keys, legacy and multi-signature', 
   assert.throws(() => VerifyMultiSignature(raw, sig, other.publicKey));
 });
 
-test('a signature whose base64url carries stray characters still verifies, as before', async () => {
+test('a signature whose base64url carries stray characters is refused (§7.1.1)', async () => {
   const { privateKey } = generateEd25519KeyPair();
   const raw = '{"title":"x"}';
   const sig = await SignMultiEd25519(raw, privateKey, 'curator', '2025-01-01T00:00:00Z');
   const spaced = { ...sig, sig: `${sig.sig.slice(0, 10)} \n${sig.sig.slice(10)}==` };
-  assert.doesNotThrow(() => VerifyMultiSignature(raw, spaced));
+  assert.throws(() => VerifyMultiSignature(raw, spaced), /base64url/);
 });
