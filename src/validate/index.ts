@@ -67,7 +67,9 @@ function parseInput(data: Uint8Array | string | unknown): unknown {
 function inexactNumber(root: unknown, at: string): { path: string; message: string } | undefined {
   // A worklist, not recursion: a deeply nested document must not overflow the stack.
   const pending: Array<[unknown, string]> = [[root, '']];
-  const seen = new Set<object>();
+  // An object is visited once per role, not once: the same object can sit at `provenance`,
+  // `provenance/contract` and elsewhere, and only the contract position checks `seriesId`.
+  const seen = new Map<number, Set<object>>();
   for (let next = pending.pop(); next; next = pending.pop()) {
     const [value, path] = next;
     if (typeof value === 'number') {
@@ -75,8 +77,13 @@ function inexactNumber(root: unknown, at: string): { path: string; message: stri
       if (!Number.isSafeInteger(value) && `${at}${path}`.endsWith('/provenance/contract/seriesId'))
         return { path: path || '/', message: 'is too large for a number; send it as a string' };
     }
-    if (!value || typeof value !== 'object' || seen.has(value)) continue;
-    seen.add(value);
+    if (!value || typeof value !== 'object') continue;
+    const where = `${at}${path}`;
+    const role = where.endsWith('/provenance/contract') ? 2 : where.endsWith('/provenance') ? 1 : 0;
+    const visited = seen.get(role) ?? new Set<object>();
+    seen.set(role, visited);
+    if (visited.has(value)) continue;
+    visited.add(value);
     for (const [key, child] of Object.entries(value)) pending.push([child, `${path}/${key}`]);
   }
   return undefined;

@@ -123,6 +123,10 @@ export class PlaylistDocument {
 
 export function HydrateDynamicQueryString(query: string, params: Record<string, string> = {}) {
   if (!query) return '';
+  // A `{{` that opens no well-formed span is an unresolved placeholder (`{{{{a}}}}`, `{{a{b}}`):
+  // sending it would reach the endpoint unreplaced. A lone `}}` stays data (GraphQL closes with it).
+  if (query.replace(placeholderRE, ' ').includes('{{'))
+    throw new Error(`${ErrDynamicQueryHydration.message}: unmatched or nested placeholder`);
   const names = [...new Set([...query.matchAll(placeholderRE)].map(m => m[1]))];
   // Own members only: `{{constructor}}` must not resolve to `Object.prototype`.
   const missing = names.filter(name => !variableName.test(name) || !Object.hasOwn(params, name));

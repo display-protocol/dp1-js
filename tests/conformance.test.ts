@@ -353,6 +353,37 @@ test('a seriesId past the exact integer range is refused by every validator and 
   assert.doesNotThrow(() => ValidateContract({ ...contract, seriesId: String(big) }));
 });
 
+test('a shared object is checked at every position it sits in', () => {
+  const contract = { chain: 'evm', address: '0xab', seriesId: 9007199254740999 };
+  // `dependencies` comes first, so the shared object is met there before it is met as the contract.
+  const provenance = { type: 'onChain', dependencies: [contract], contract };
+  const item = { source: 'https://example.com/a', provenance };
+  assert.throws(() => ValidatePlaylistItem(item), /seriesId/);
+  assert.throws(() => ValidateProvenanceBlock(provenance), /seriesId/);
+  assert.throws(
+    () =>
+      ValidatePlaylist(
+        { dpVersion: '1.2.0', title: 'A', items: [item] },
+        { requireSignatures: false }
+      ),
+    /seriesId/
+  );
+});
+
+test('dynamicQuery hydration refuses a `{{` that opens no well-formed span', () => {
+  for (const query of ['limit={{{{limit}}}}', 'limit={{limit{x}}', 'a={{', 'a={{b}} {{c'])
+    assert.throws(
+      () => HydrateDynamicQueryString(query, { limit: '1', b: '1', c: '1' }),
+      /unmatched or nested/,
+      query
+    );
+  // A closing `}}` alone is data: GraphQL selections end with it.
+  assert.equal(
+    HydrateDynamicQueryString('{ a { b }}&n={{limit}}', { limit: '1' }),
+    '{ a { b }}&n=1'
+  );
+});
+
 test('an empty chainId names no network for ContractNetwork and TokenKey', () => {
   const contract = { chain: 'evm', chainId: '', address: '0xab', tokenId: '1' };
   assert.equal(ContractNetwork(contract), undefined);
