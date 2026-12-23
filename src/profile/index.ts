@@ -8,11 +8,17 @@
  */
 import type { Profile, ProfileSignature, ProfileSignatureRole } from '../build/types.js';
 import { Profile as ValidateProfile } from '../validate/index.js';
-import { RoleSubject, SignMulti, VerifyMultiSignature } from '../sign/index.js';
+import {
+  RoleSubject,
+  SignMulti,
+  SignMultiAsync,
+  VerifyMultiSignature,
+  type AsyncSigner,
+  type Signer,
+} from '../sign/index.js';
 import { isBytes, textOf } from '../bytes.js';
 
 type Raw = Uint8Array | string;
-type Signer = Parameters<typeof SignMulti>[1];
 
 const didPkhEip155Prefix = 'did:pkh:eip155:';
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -71,15 +77,37 @@ export function SignProfile(
 ): ProfileSignature {
   const raw = toRaw(profile);
   const sig = SignMulti(raw, signer, role, ts, 'profile') as ProfileSignature;
-  if (role === RoleSubject) {
-    const key = (parse(raw) as { entity?: { key?: unknown } })?.entity?.key;
-    if (typeof key !== 'string' || !SameDID(sig.kid, key)) {
-      throw new Error(
-        `dp1: a "subject" signature must come from the profile's entity.key; signer is ${sig.kid}`
-      );
-    }
-  }
+  if (role === RoleSubject) assertSubjectKey(entityKey(raw), sig.kid);
   return sig;
+}
+
+/**
+ * {@link SignProfile} for a signer that returns a Promise, such as `NewEthereumWalletSigner`.
+ * The payload and `entity.key` are read before the signer is called.
+ */
+export async function SignProfileAsync(
+  profile: Raw | Profile,
+  signer: Signer | AsyncSigner,
+  role: ProfileSignatureRole,
+  ts: string
+): Promise<ProfileSignature> {
+  const raw = toRaw(profile);
+  const key = role === RoleSubject ? entityKey(raw) : undefined;
+  const sig = (await SignMultiAsync(raw, signer, role, ts, 'profile')) as ProfileSignature;
+  if (role === RoleSubject) assertSubjectKey(key, sig.kid);
+  return sig;
+}
+
+function entityKey(raw: Raw): unknown {
+  return (parse(raw) as { entity?: { key?: unknown } })?.entity?.key;
+}
+
+function assertSubjectKey(key: unknown, kid: string) {
+  if (typeof key !== 'string' || !SameDID(kid, key)) {
+    throw new Error(
+      `dp1: a "subject" signature must come from the profile's entity.key; signer is ${kid}`
+    );
+  }
 }
 
 /**

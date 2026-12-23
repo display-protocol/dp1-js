@@ -135,6 +135,35 @@ console.log('Signature verified');
 
 For v1.1.0 multi-signature documents, use `SignMultiEd25519` / `VerifyPlaylistSignatures` from the signing API after schema-validating the unsigned payload (`ValidatePlaylist(raw, { requireSignatures: false })`).
 
+### Sign with a browser wallet (EIP-191)
+
+A wallet answers asynchronously, so use `SignMultiAsync` (or `SignProfileAsync` for a Profile)
+with `NewEthereumWalletSigner(address, chainID, signMessage)`. `signMessage` receives the 32-byte
+digest and must sign those bytes with `personal_sign`, not their hex text:
+
+```ts
+import { NewEthereumWalletSigner, SignMultiAsync } from 'dp1-js';
+
+const [address] = await window.ethereum.request({ method: 'eth_requestAccounts' });
+const signer = NewEthereumWalletSigner(address, 1, message =>
+  window.ethereum.request({
+    method: 'personal_sign',
+    params: [`0x${Array.from(message, b => b.toString(16).padStart(2, '0')).join('')}`, address],
+  })
+);
+const signature = await SignMultiAsync(
+  unsignedPlaylist,
+  signer,
+  'curator',
+  new Date().toISOString()
+);
+```
+
+With viem, `signMessage` is `message => walletClient.signMessage({ account, message: { raw: message } })`;
+with ethers, `message => ethersSigner.signMessage(message)`. The signature is checked against
+`address` before it is returned: a different account, or a contract wallet (EIP-1271), throws
+`ErrSigInvalid`. A rejected prompt passes the wallet's error through.
+
 A legacy-signed document can be checked against every key you trust in one call; it returns the
 key that signed:
 

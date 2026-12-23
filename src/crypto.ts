@@ -2,6 +2,7 @@ export {
   PayloadHashString,
   VerifyPayloadHash,
   SignMulti,
+  SignMultiAsync,
   SignMultiEd25519,
   SignMultiEIP191,
   SignLegacyEd25519,
@@ -21,4 +22,5 @@ export {
   EthereumAddressFromDIDPKH,
   NewEd25519Signer,
   NewEthereumSigner,
+  NewEthereumWalletSigner,
 } from './sign/index.js';

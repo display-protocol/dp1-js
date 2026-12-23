@@ -6,6 +6,7 @@ import {
   concatBytes,
   hexDecode,
   hexEncode,
+  isBytes,
   textOf,
   toRuntimeBytes,
   utf8Encode,
@@ -89,7 +90,12 @@ type Verifier = {
   alg(): string;
   verifySignature(kid: string, sigBytes: Uint8Array, digest: Uint8Array): void;
 };
-type Signer = { alg(): string; sign(digest: Uint8Array): [string, Uint8Array] };
+export type Signer = { alg(): string; sign(digest: Uint8Array): [string, Uint8Array] };
+/** A signer whose key answers later: a browser wallet, a remote signing service, an HSM. */
+export type AsyncSigner = {
+  alg(): string;
+  sign(digest: Uint8Array): Promise<[string, Uint8Array]>;
+};
 type Raw = Uint8Array | string;
 type SignatureLike = { alg: string; kid: string; sig: string; payload_hash: string };
 
@@ -119,10 +125,38 @@ export function SignMulti(
   ts: string,
   kind?: SignDocumentKind
 ) {
+  const prepared = prepareSignature(raw, role, kind);
+  return assembleSignature(signer, signer.sign(prepared.digest), prepared, role, ts);
+}
+
+/**
+ * {@link SignMulti} for a signer that returns a Promise. A synchronous signer is accepted too.
+ * The payload is hashed before the signer is called, so changing `raw` while a wallet prompt is
+ * open does not change what is signed. A rejection from the signer is passed through.
+ */
+export async function SignMultiAsync(
+  raw: Raw,
+  signer: Signer | AsyncSigner,
+  role: string,
+  ts: string,
+  kind?: SignDocumentKind
+) {
+  const prepared = prepareSignature(raw, role, kind);
+  return assembleSignature(signer, await signer.sign(prepared.digest), prepared, role, ts);
+}
+
+function prepareSignature(raw: Raw, role: string, kind: SignDocumentKind | undefined) {
   assertRole(role, kind);
-  const digest = signingDigest(raw);
-  const payload_hash = payloadHashString(raw);
-  const [kid, sigBytes] = signer.sign(digest);
+  return { digest: signingDigest(raw), payload_hash: payloadHashString(raw) };
+}
+
+function assembleSignature(
+  signer: Signer | AsyncSigner,
+  [kid, sigBytes]: [string, Uint8Array],
+  { payload_hash }: { payload_hash: string },
+  role: string,
+  ts: string
+) {
   return {
     alg: signer.alg(),
     kid,
@@ -303,6 +337,60 @@ export function NewEthereumSigner(privateKey: Uint8Array | string, chainID: numb
       return [EthereumAddressToDIDPKH(addr, chainID), toRuntimeBytes(sig)];
     },
   };
+}
+
+/**
+ * An `eip191` signer backed by a wallet, for {@link SignMultiAsync} and `SignProfileAsync`.
+ * The private key stays in the wallet.
+ *
+ * `signMessage` must sign the bytes it is given as an EIP-191 personal message
+ * (`personal_sign`), which adds the `\x19Ethereum Signed Message:\n32` prefix itself; do not
+ * prefix or hash them first, and do not pass them as UTF-8 text. It returns the 65-byte
+ * `r || s || v` signature as bytes or a hex string.
+ *
+ * The returned signature is checked against `address` before it is accepted, so a wallet that
+ * signed with another account, or a contract wallet (EIP-1271 / EIP-6492), whose signature
+ * cannot be verified from `did:pkh` alone, throws `ErrSigInvalid` instead of producing a
+ * document that fails verification.
+ */
+export function NewEthereumWalletSigner(
+  address: string,
+  chainID: number,
+  signMessage: (message: Uint8Array) => Promise<Uint8Array | string>
+): AsyncSigner {
+  const kid = EthereumAddressToDIDPKH(address, chainID);
+  return {
+    alg: () => AlgEIP191,
+    sign: async (digest: Uint8Array): Promise<[string, RuntimeBytes]> => {
+      const signed = await signMessage(new Uint8Array(digest));
+      const sig = walletSignatureBytes(signed);
+      try {
+        new Eip191Verifier().verifySignature(kid, sig, digest);
+      } catch {
+        throw new Error(
+          `${ErrSigInvalid.message}: the wallet's signature does not verify for ${kid}`
+        );
+      }
+      return [kid, toRuntimeBytes(sig)];
+    },
+  };
+}
+
+/** A wallet's signature as a copy of its 65 bytes, with `v` as 27/28 like `NewEthereumSigner`. */
+function walletSignatureBytes(signed: Uint8Array | string) {
+  let bytes: Uint8Array;
+  if (typeof signed === 'string') {
+    const hex = signed.replace(/^0x/i, '');
+    if (!/^[0-9a-fA-F]{130}$/.test(hex))
+      throw new Error(`${ErrSigInvalid.message}: wallet signature must be 65 bytes of hex`);
+    bytes = hexDecode(hex);
+  } else {
+    if (!isBytes(signed) || signed.length !== 65)
+      throw new Error(`${ErrSigInvalid.message}: wallet signature must be 65 bytes`);
+    bytes = new Uint8Array(signed);
+  }
+  if (bytes[64] < 2) bytes[64] += 27;
+  return bytes;
 }
 
 export async function SignMultiEd25519(

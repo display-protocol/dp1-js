@@ -200,6 +200,7 @@ export {
   SameDID,
   NormalizeID,
   SignProfile,
+  SignProfileAsync,
   VerifiedProfileSigners,
   AcceptProfile,
 } from './profile/index.js';
