@@ -1,24 +1,25 @@
 # AGENTS.md - dp1-js
 
-Top-level repo contract for coding agents.
+Top-level repo contract for coding agents. `CLAUDE.md` is a thin shim importing this file; edit `AGENTS.md`, not `CLAUDE.md`.
 
 ## Purpose
 
-This repository is the **Node.js SDK for [DP-1](https://github.com/display-protocol/dp1)**, rewritten from `dp1-go` while keeping the repo structure, test intent, and module boundaries aligned with the Go implementation.
+This repository is the **JavaScript SDK for [DP-1](https://github.com/display-protocol/dp1)** — running on Node.js 22+, web browsers, and Cloudflare Workers from one package — rewritten from `dp1-go` while keeping the repo structure, test intent, and module boundaries aligned with the Go implementation.
 
-**Non-goals:** Implementing a full player, renderer, license server, or browser bundle. This library supplies parsing, validation, canonicalization, signing primitives, and merge helpers consistent with DP-1.
+**Non-goals:** Implementing a full player, renderer, or license server. This library supplies parsing, validation, canonicalization, signing primitives, and merge helpers consistent with DP-1.
 
 ## Coding defaults
 
 - Prefer the simplest change that preserves correctness and debuggability.
 - Avoid silent failure paths; errors should be explicit and actionable.
-- Treat tests, docs, workflows, and editor rules as part of the same change.
-- Keep dependencies minimal. Prefer built-in Node APIs unless a third-party dependency materially improves correctness.
+- Treat tests, docs, and workflows as part of the same change.
+- Keep dependencies minimal and avoid Node built-ins so the same build runs unchanged on Node, browsers, and Cloudflare Workers.
 
 ## Repo rules
 
 - Preserve the Go-style layout when adding modules.
-- Keep `README.md`, GitHub workflow files, and `.cursor/rules/` in sync with the JS API.
+- **No runtime schema compilation:** Validation must not compile schemas at runtime (`new Function` / `eval`), which edge runtimes forbid. `src/schema/*.json` stays the source of truth; `scripts/generate-validators.mjs` precompiles it into `src/validate/generated/` (a build artifact — regenerate, never hand-edit) and owns the derived `-unsigned` variants.
+- Keep `README.md` and GitHub workflow files in sync with the JS API.
 - Keep validation and canonicalization semantics stable once public.
 - Add tests for behavior changes, especially around canonicalization, parsing, and signature handling.
 
@@ -56,30 +57,5 @@ A task is complete only when:
 1. The requested change is implemented.
 2. Relevant tests were added or updated, or an explicit reason is given when none were appropriate.
 3. Verification passes cleanly (lint, typecheck, tests).
-4. Docs and `.cursor` rules are updated if user-facing API or agent workflow expectations changed.
-5. Review has accepted the change (see Review loop).
-6. The branch is merge-ready without hidden follow-up work.
-
-## Review loop
-
-After implementation, run a review loop before merge or release preparation.
-
-1. Create a compact handoff with goal, scope, files changed, key decisions, checks run, and known limitations.
-2. Run a fresh-context review using the shared contract in `prompts/code-review.md`.
-3. Provide `git diff --stat`, full `git diff`, and lint/test output when practical.
-4. If review returns `Verdict: revise`, address findings, re-run verification, update the handoff, and review again.
-5. Only proceed to commit, push, or PR when the reviewer returns `Verdict: accept`.
-
-**Tool mappings**
-
-- Cursor reviewer agent: `.cursor/agents/reviewer.md`
-- OpenCode reviewer (optional): `opencode.json` command `review`
-- Claude Code: `CLAUDE.md` imports this file; no separate rules
-
-## Authoritative tool-specific files
-
-- Claude Code entrypoint: `CLAUDE.md` (imports `AGENTS.md`)
-- Cursor rules: `.cursor/rules/`
-- Cursor sub-agents: `.cursor/agents/`
-- Shared review prompt: `prompts/code-review.md`
-- OpenCode config (optional): `opencode.json`
+4. Docs are updated if user-facing API or agent workflow expectations changed.
+5. The branch is merge-ready without hidden follow-up work.
