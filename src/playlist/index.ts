@@ -437,17 +437,24 @@ function extractDynamicItems(
   return at as unknown[];
 }
 
+/**
+ * Each `itemMap` entry is DP-1 property name -> response property name (playlists extension §4.5).
+ * Every source is read from the element as received, and all source names are removed before any
+ * target is written, so a map that swaps or chains names puts every field where it says.
+ */
 function applyItemMap(raw: Uint8Array, itemMap: Record<string, string> = {}) {
   if (!itemMap || !Object.keys(itemMap).length) return raw;
-  const obj = JSON.parse(textOf(raw));
-  const out = { ...obj };
-  for (const [dpKey, idxKey] of Object.entries(itemMap)) {
-    if (idxKey in obj) {
-      out[dpKey] = obj[idxKey];
-      if (idxKey !== dpKey) delete out[idxKey];
-    }
+  const obj: unknown = JSON.parse(textOf(raw));
+  // Nothing to map on a non-object; the item validator rejects it as received.
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return raw;
+  // A Map, and own properties only: names such as `constructor` or `__proto__` are plain fields.
+  const received = new Map(Object.entries(obj));
+  const out = new Map(received);
+  for (const source of Object.values(itemMap)) out.delete(source);
+  for (const [target, source] of Object.entries(itemMap)) {
+    if (received.has(source)) out.set(target, received.get(source));
   }
-  return utf8Encode(JSON.stringify(out));
+  return utf8Encode(JSON.stringify(Object.fromEntries(out)));
 }
 
 function warnInvalidItem(error: Error, index: number) {

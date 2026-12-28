@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+### Fixed
+
+- A `dynamicQuery` `itemMap` that swaps or chains names puts every field where the map says. With
+  `{"title":"source","source":"title"}` one of the two was lost, depending on the order of the map's
+  keys. A source name the response item does not hold (`constructor`, say) no longer removes the
+  target field.
+
 ## 2.13.0 — 2026-12-23
 
 ### Fixed: DP-1 conformance

@@ -178,3 +178,60 @@ test.skipIf(hasResolver)(
     assert.deepEqual(items, [{ source: 'https://a' }]);
   }
 );
+
+test('itemMap reads every source from the item as received', async () => {
+  const id = '385f79b6-a45f-4c1c-8080-e93a192adccc';
+  const url = 'https://example.com/a.png';
+  const cases: [string, Record<string, unknown>, Record<string, string>, object][] = [
+    [
+      'swap',
+      { title: url, source: 'Name' },
+      { title: 'source', source: 'title' },
+      { title: 'Name', source: url },
+    ],
+    [
+      'swap, keys reversed',
+      { title: url, source: 'Name' },
+      { source: 'title', title: 'source' },
+      { title: 'Name', source: url },
+    ],
+    [
+      'cycle',
+      { source: 'a', title: 'open', license: url },
+      { source: 'license', title: 'source', license: 'title' },
+      { source: url, title: 'a', license: 'open' },
+    ],
+    [
+      'chain',
+      { media: url, source: 'Name' },
+      { source: 'media', title: 'source' },
+      { source: url, title: 'Name' },
+    ],
+    [
+      'one source twice',
+      { media: url },
+      { source: 'media', title: 'media' },
+      { source: url, title: url },
+    ],
+    [
+      'source not in the item',
+      { title: 'Name', source: url },
+      { title: 'constructor' },
+      { title: 'Name', source: url },
+    ],
+  ];
+  for (const [name, row, itemMap, want] of cases) {
+    const items = await PlaylistItemsFromDynamicQuery(
+      undefined,
+      {
+        profile: ProfileHTTPSJSONV1,
+        endpoint: 'https://example.com/items',
+        responseMapping: { itemsPath: 'rows', itemMap },
+      },
+      {},
+      { fetch: async () => new Response(JSON.stringify({ rows: [{ id, ...row }] })) },
+      null
+    );
+    assert.deepEqual(items, [{ id, ...want }], name);
+  }
+});
